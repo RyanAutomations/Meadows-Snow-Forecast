@@ -4,6 +4,11 @@ Newest first. Each entry: what changed, why, and decisions made. Keep the "Next 
 
 ---
 
+## 1.6.0 (2026-12-03): Ski Score out of 100, labeled in the Grid
+
+- Ski Score now shows as a whole number out of 100 (was 0-10 with one decimal) everywhere: Grid headers, 7-Day cards, Outlook list and chart, and the breakdown sheet (each component x 10). Same formula; tiers are now 90+ Epic Powder, 75-89 Great, 50-74 Fair, under 50 Rough / Hold Risk. Owner's request.
+- Grid: the pinned label column now says "Ski score" next to the day-header badges.
+
 ## 1.5.3 (2026-12-03): Bookmark wording
 
 - The one-time iPhone hint now says "Bookmark it: tap Share, then Add to Home Screen." instead of "Install: ..." (owner's request).

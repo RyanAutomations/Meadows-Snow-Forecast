@@ -2,7 +2,7 @@
 /* Meadows Snow: elevation-split snowfall forecast to 35 days.
    Data: Open-Meteo (forecast + ensemble APIs, CC BY 4.0) and NOAA NWS (api.weather.gov). */
 
-const APP_VERSION = '1.5.3';
+const APP_VERSION = '1.6.0';
 
 // ---------- Resort config (add more resorts here later) ----------
 const RESORT = {
@@ -1207,7 +1207,7 @@ const SKI = {
   BLUEBIRD_FRESH: 4,            // inches of fresh snow needed for the bluebird bonus
 };
 const SKI_TIERS = [
-  [9, 'epic', 'Epic Powder'], [7.5, 'great', 'Great'], [5, 'fair', 'Fair'], [0, 'rough', 'Rough'],
+  [90, 'epic', 'Epic Powder'], [75, 'great', 'Great'], [50, 'fair', 'Fair'], [0, 'rough', 'Rough'],
 ];
 function skiTier(score, holdRisk) {
   for (const [min, k, t] of SKI_TIERS) if (score >= min) return { k, t: k === 'rough' && holdRisk ? 'Hold Risk' : t };
@@ -1293,7 +1293,8 @@ function skiScore(fc, d, zid) {
   }
 
   const raw = SKI.BASE + sumOf(parts.map((p) => p.v));
-  const score = Math.round(clamp(raw, 0, 10) * 10) / 10;
+  // components are worked in 0-10 points; the score is shown 0-100 (x10, whole numbers)
+  const score = Math.round(clamp(raw, 0, 10) * 10);
   const hold = isNum(g) && g >= red;
   const tier = skiTier(score, hold);
   // one-line summary from the biggest positive and negative factors
@@ -1307,18 +1308,18 @@ function skiScore(fc, d, zid) {
 }
 function skiBadge(r, i, extra = '') {
   if (!r) return '';
-  return `<span class="ss ss-${r.tier.k}${extra}" role="button" tabindex="0" data-ss="${i}" aria-label="Ski Score ${r.score.toFixed(1)}, ${r.tier.t}. Tap for breakdown">${r.score.toFixed(1)}</span>`;
+  return `<span class="ss ss-${r.tier.k}${extra}" role="button" tabindex="0" data-ss="${i}" aria-label="Ski Score ${r.score} out of 100, ${r.tier.t}. Tap for breakdown">${r.score}</span>`;
 }
 function openSkiBreakdown(i) {
   const fc = state.fc, d = fc.days[i], zid = state.settings.zone;
   const zids = state.settings.view === 'near' && state.settings.compare ? ['mid'] : [zid];
   const r = skiScore(fc, d, zids[0]); if (!r) return;
   const l = dateLabel(d.date, d.i);
-  $('#ssTitle').innerHTML = `${l.dow} ${l.md} · ${zoneById(zids[0]).name} <span class="ss ss-${r.tier.k}">${r.score.toFixed(1)}</span> <b class="ss-tier t-${r.tier.k}">${r.tier.t}</b>`;
+  $('#ssTitle').innerHTML = `${l.dow} ${l.md} · ${zoneById(zids[0]).name} <span class="ss ss-${r.tier.k}">${r.score}</span> <b class="ss-tier t-${r.tier.k}">${r.tier.t}</b>`;
   $('#ssSummary').textContent = r.summary;
-  $('#ssParts').innerHTML = `<dt>Starting point</dt><dd>${SKI.BASE.toFixed(1)}</dd>` +
-    r.parts.map((p) => `<dt>${esc(p.t)}</dt><dd class="${p.v >= 0 ? 'pos' : 'neg'}">${p.v >= 0 ? '+' : ''}${p.v.toFixed(1)}</dd>`).join('') +
-    `<dt><b>Ski Score (0-10)</b></dt><dd><b>${r.score.toFixed(1)}</b></dd>`;
+  $('#ssParts').innerHTML = `<dt>Starting point</dt><dd>${Math.round(SKI.BASE * 10)}</dd>` +
+    r.parts.map((p) => `<dt>${esc(p.t)}</dt><dd class="${p.v >= 0 ? 'pos' : 'neg'}">${p.v >= 0 ? '+' : ''}${Math.round(p.v * 10)}</dd>`).join('') +
+    `<dt><b>Ski Score (0-100)</b></dt><dd><b>${r.score}</b></dd>`;
   $('#ssNote').textContent = (r.est ? 'Estimated from daily totals (no hourly data this far out). ' : '') +
     `Forecast confidence ${isNum(r.conf) ? r.conf + '%' : '-'}. Wind is scored at the summit because that's what closes upper lifts.`;
   $('#ssDlg').showModal();
@@ -1397,7 +1398,7 @@ function renderSnowpack(fc, zid) {
   }
   for (const r of rows) r.ski = skiScore(fc, fc.days[r.i], zid);
   const ranked = rows.filter((r) => r.ski).sort((a, b) => b.ski.score - a.ski.score);
-  const topSet = new Set(ranked.filter((r) => r.ski.score >= 7.5).slice(0, 5).map((r) => r.i));
+  const topSet = new Set(ranked.filter((r) => r.ski.score >= 75).slice(0, 5).map((r) => r.i));
   for (const r of rows) r.top = topSet.has(r.i);
   sp.rows = rows; sp.n = rows.length; sp.start = st.depth;
   sp.sel = clamp(sp.sel, 0, rows.length - 1);
@@ -1486,12 +1487,12 @@ function drawSnowpackChart() {
     for (let x = 0; x <= W + 6; x += 6) zz += ` L${(x + 3).toFixed(1)},${yz - 3} L${(x + 6).toFixed(1)},${yz}`;
     s += `<path d="${zz}" class="sp-break-bg"/><path d="${zz}" class="sp-break"/>`;
   }
-  // best ski days: marker above the bar (top 5 days scoring 7.5+)
+  // best ski days: marker above the bar (top 5 days scoring 75+)
   rows.forEach((r) => {
     if (!r.top) return;
     const cx = r.i * sp.colW + sp.colW / 2, cy = Math.max(top + 4, y(r.total) - 7);
     s += `<circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="${zoom ? 4.5 : 3.2}" class="sp-best ss-${r.ski.tier.k}"/>`;
-    if (zoom) s += `<text x="${cx.toFixed(1)}" y="${(cy - 7).toFixed(1)}" text-anchor="middle" class="sp-best-t">${r.ski.score.toFixed(1)}</text>`;
+    if (zoom) s += `<text x="${cx.toFixed(1)}" y="${(cy - 7).toFixed(1)}" text-anchor="middle" class="sp-best-t">${r.ski.score}</text>`;
   });
   // confidence line
   const pts = rows.filter((r) => isNum(r.conf)).map((r) => [r.i * sp.colW + sp.colW / 2, yc(r.conf)]);

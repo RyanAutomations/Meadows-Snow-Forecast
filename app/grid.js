@@ -234,7 +234,7 @@ function renderGrid(fc) {
     rh: stats.map((s, k) => cell(k, isNum(s.rh) ? `${Math.round(s.rh)}%` : '-')),
     fzl: stats.map((s, k) => cell(k, isNum(s.fzl) ? Math.round(s.fzl / 10) * 10 : '-')),
   };
-  const labels = `<div class="gl-head"></div><div class="gl-per"></div>` +
+  const labels = `<div class="gl-head"><span class="gl-ski">Ski<br>score</span></div><div class="gl-per"></div>` +
     GRID_ROWS.map(([k, lbl, cls]) => `<div class="gl ${cls}">${lbl}</div>`).join('');
   const body = `<div class="g-row g-head" style="width:${totalW}px">${head}</div>
     <div class="g-row g-per" style="width:${totalW}px">${per}</div>` +

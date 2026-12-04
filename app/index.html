@@ -139,7 +139,7 @@
           <summary><h2>How this forecast works</h2></summary>
           <div class="about small">
             <p><b>7-Day Detail:</b> each day is split into 6-hour (or 3-hour) blocks using hourly model data. Precip type comes from how much of the block's precipitation falls as snow at that zone (80%+ snow, 20-80% mix, under 20% rain). Wind chill uses the NWS formula with the zone's sustained wind. Snow quality tags come from the snow-to-water ratio of new snow, or from recent snow, rain and temperature when nothing is falling.</p>
-            <p><b>Ski Score (0-10):</b> starts at 3.5 for an ordinary open day, then adds points for fresh snow from 6 PM the night before to noon (up to +4.5), the prior 3 days of storm snow (up to +1.0), ideal 15-28°F temps (+1.0), dry powder, a low freezing level and sunny skies, plus a bluebird bonus after a 4"+ dump. It subtracts for warm temps, rain (up to -2.0) and summit gusts during lift hours (-3.0 when lifts are likely on hold, -4.0 when gusts run 15 mph past that). Tap any score to see its breakdown.</p>
+            <p><b>Ski Score (0-100):</b> starts at 35 for an ordinary open day, then adds points for fresh snow from 6 PM the night before to noon (up to +45), the prior 3 days of storm snow (up to +10), ideal 15-28°F temps (+10), dry powder, a low freezing level and sunny skies, plus a bluebird bonus after a 4"+ dump. It subtracts for warm temps, rain (up to -20) and summit gusts during lift hours (-30 when lifts are likely on hold, -40 when gusts run 15 mph past that). Tap any score to see its breakdown.</p>
             <p><b>Days 1-16:</b> four weather models (ECMWF 9 km, GFS with HRRR, Canadian GEM, German ICON) are run through the same snow math for each zone. The day total blends the model median with the ensemble median. The range shows where the models and ensembles disagree.</p>
             <p><b>Days 17-35:</b> the 31-member GFS ensemble. Treat these as storm-cycle trends, not totals to plan around.</p>
             <p><b>Zone snow:</b> each hour, the model's precipitation is converted at that zone's temperature. Rain above about 36°F, all snow below about 31°F, mixed in between. Snow-to-water ratio runs from about 18:1 in very cold air to 6:1 near freezing, which drives the quality label.</p>
@@ -197,7 +197,7 @@
       <p id="ssSummary" class="ss-summary"></p>
       <dl id="ssParts" class="kv ss-parts"></dl>
       <p id="ssNote" class="small muted" style="margin:0"></p>
-      <p class="small muted" style="margin:0">9.0+ Epic Powder · 7.5-8.9 Great · 5.0-7.4 Fair · under 5 Rough / Hold Risk</p>
+      <p class="small muted" style="margin:0">90+ Epic Powder · 75-89 Great · 50-74 Fair · under 50 Rough / Hold Risk</p>
       <div class="settings-actions"><button value="close" class="btn-primary">Done</button></div>
     </form>
   </dialog>

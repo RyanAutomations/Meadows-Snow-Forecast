@@ -89,7 +89,7 @@ const srv=http.createServer((q,s)=>{ let p=decodeURIComponent(q.url.split('?')[0
     console.log('tab snowpack view:', await pg.evaluate(()=>state.settings.view));
   }
   if(mode==='ski'){
-    const sc=await pg.evaluate(()=>state.fc.days.map(d=>{const r=skiScore(state.fc,d,'mid'); return d.date.slice(5)+' '+r.score.toFixed(1)+' '+r.tier.t+(r.est?' (est)':'')+' | '+r.summary;}));
+    const sc=await pg.evaluate(()=>state.fc.days.map(d=>{const r=skiScore(state.fc,d,'mid'); return d.date.slice(5)+' '+r.score+' '+r.tier.t+(r.est?' (est)':'')+' | '+r.summary;}));
     console.log(sc.join('\n'));
     await pg.click('#nd-1 .ss'); await pg.waitForTimeout(250);
     console.log('dialog open:', await pg.evaluate(()=>document.getElementById('ssDlg').open), '| card stays open:', await pg.evaluate(()=>document.getElementById('nd-1').classList.contains('open')));

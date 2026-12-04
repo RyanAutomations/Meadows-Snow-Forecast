@@ -227,7 +227,7 @@ Values are rounded (0.01" for snow/precip, whole numbers otherwise); the saved f
 
 ## 9b. Ski Score (`skiScore(fc, day, zone)`, render time)
 
-0-10 per day and zone, one decimal. Constants in the `SKI` object at the top of the Ski Score section of `app/app.js`.
+Components are worked in 0-10 points; the shown score is `round(clamp(total, 0, 10) x 10)`, a whole number 0-100 (v1.6.0; before that the 0-10 total was shown with one decimal). The breakdown sheet also shows each component x 10. Constants in the `SKI` object at the top of the Ski Score section of `app/app.js`.
 
 **Windows** (days 0-15 when the day has 5+ hourly values between 9 AM and 4 PM, from `fc.near`, model-median sums via `modelSum`):
 - `fresh` = snow from 18:00 the previous day to 12:00 (night + AM).
@@ -253,9 +253,9 @@ Values are rounded (0.01" for snow/precip, whole numbers otherwise); the saved f
 
 Examples: calm, dry, 23°F, unknown sky = 5.0 (Fair). 6" overnight, 24°F, partly cloudy, calm = about 8.1 (Great). 12" overnight then bluebird at 20°F = 10. Rain at 37°F with 55 mph summit gusts = 0.
 
-**Tier:** 9.0+ Epic Powder, 7.5+ Great, 5.0+ Fair, else Rough; "Hold Risk" replaces "Rough" when G >= R.
+**Tier (0-100 score):** 90+ Epic Powder, 75+ Great, 50+ Fair, else Rough; "Hold Risk" replaces "Rough" when G >= R.
 **Summary line:** the two largest positive components (sky only if > 0.6) and the two largest negatives ("held back by ...").
-**Extended chart:** `r.top` marks the 5 highest-scoring days with score >= 7.5.
+**Extended chart:** `r.top` marks the 5 highest-scoring days with score >= 75.
 
 ## 9c. Grid view (`app/grid.js`, render time)
 

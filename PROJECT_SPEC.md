@@ -90,7 +90,7 @@ Layout follows the Snow-Forecast.com app screen the owner supplied (`docs/refere
 1. **Elevation precip grid** (top card): rows 7,300 / 6,540 / 5,366 ft (Summit, Mid, Base; always all three). One small bar per AM / PM / night for days 1-16, one bar per day for days 17-30. Pink = snow, blue = rain, stacked; height = water amount so snow and rain compare fairly. Past periods faded, trend days dimmed. Date labels on Mondays. A white box shows which days are visible in the matrix and follows its scroll; tapping a day scrolls the matrix there.
 2. **Forecast matrix** (selected zone): pinned label column on the left, sideways scroll out to **30 days**.
    - Columns: **AM 6a-12p, PM 12p-6p, night 6p-6a** for days 1-16 (periods already over are skipped). Days 17-30 are one `day` column each (ensemble trend).
-   - Day header: date, **Ski Score badge** (tap for breakdown), and an expand button that switches that day to **3-hour columns** (6a ... 3a) and back.
+   - Day header: date, **Ski Score badge** (tap for breakdown), with a "Ski score" label in the pinned label column, and an expand button that switches that day to **3-hour columns** (6a ... 3a) and back.
    - Rows, top to bottom: weather icon; wind badge (sustained mph in a circle, arrow pointing where the wind blows, colored by gust: white < 15, green 15+, yellow within 5 of the caution threshold, orange caution to hold, red at hold threshold); **New snow (in)** in pink with a gray amount bar; **Base (in)**: cumulative projected depth at the end of the column, one decimal; **Conf**: confidence % colored by tier; Rain (in) in blue; **Max °F** and **Feels °F** as colored bands (pale yellow 40+, pale cyan 33-39, cyan 28-32, sky 20-27, blue 10-19, deep blue under 10); Humid %; Freeze ft in purple.
    - Day columns (17-30): wind shows the ensemble gust ("gust"), Max shows the daily average with "~", Feels and Humid show "-".
    - The card header names the zone and where it is, and the starting base and its source.
@@ -121,7 +121,7 @@ Shared below the nav: status banner (errors, stale data, partial sources), one-t
 
 ### 7.2 Extended Outlook view
 
-0. Ski Score appears in the chart callout and as a dot above the bars of the top 5 days scoring 7.5+ (section 18).
+0. Ski Score appears in the chart callout and as a dot above the bars of the top 5 days scoring 75+ (section 18).
 1. **Starting depth card:** "<Zone> snow depth now", the number, its source, and a **Set** button to enter the resort's reported depth.
 2. **Snowpack chart card** (section 8), with a sentence naming where confidence drops below High, Medium and to Trend.
 3. **Tiles:** Peak depth (with date), Day 35 depth (with change vs now), In 7 days, New snow total over all days. Each with a confidence badge.
@@ -243,18 +243,18 @@ Accounts, push notifications, paid data, server components, avalanche forecasts,
 
 ## 18. Ski Score
 
-A 0-10 rating per day and zone so the best days to ski stand out without reading every row.
+A 0-100 rating per day and zone (whole numbers; 0-10 before v1.6.0) so the best days to ski stand out without reading every row.
 
-- **Shown:** badge in each Grid day header, next to the date on 7-Day Detail cards and Extended daily rows; inside the snowpack chart callout; a colored dot above the bars of the top 5 days scoring 7.5+ ("Best ski days" in the legend, score printed above the dot in Zoom). 
+- **Shown:** badge in each Grid day header, next to the date on 7-Day Detail cards and Extended daily rows; inside the snowpack chart callout; a colored dot above the bars of the top 5 days scoring 75+ ("Best ski days" in the legend, score printed above the dot in Zoom). 
 - **Tap a badge:** a bottom sheet with a one-line reason ("6" fresh overnight + morning + 24°F daytime (ideal); held back by summit gusts 56 mph (lift holds likely)") and every component's points, plus the forecast confidence.
 - **Tiers:**
 
 | Score | Label | Color |
 |---|---|---|
-| 9.0+ | Epic Powder | magenta |
-| 7.5-8.9 | Great | green |
-| 5.0-7.4 | Fair | slate |
-| under 5.0 | Rough, or **Hold Risk** when summit gusts reach the lift-hold threshold | red |
+| 90+ | Epic Powder | magenta |
+| 75-89 | Great | green |
+| 50-74 | Fair | slate |
+| under 50 | Rough, or **Hold Risk** when summit gusts reach the lift-hold threshold | red |
 
 - **Inputs:** fresh snow from 6 PM the night before to noon (first-chair powder), the prior 3 days of snow (storm cycle), daytime temperature, snow quality of the fresh snow, freezing level vs the zone, rain overnight or during the day, summit gusts during lift hours, daytime cloud cover (bluebird bonus after a 4"+ dump).
 - Snow, temperature and freezing level use the selected zone; wind always uses the summit, since that's what closes Cascade Express and the upper lifts. In compare mode the badge uses Mid.
