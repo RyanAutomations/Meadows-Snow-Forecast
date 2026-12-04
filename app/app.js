@@ -2,7 +2,7 @@
 /* Meadows Snow: elevation-split snowfall forecast to 35 days.
    Data: Open-Meteo (forecast + ensemble APIs, CC BY 4.0) and NOAA NWS (api.weather.gov). */
 
-const APP_VERSION = '1.5.1';
+const APP_VERSION = '1.5.2';
 
 // ---------- Resort config (add more resorts here later) ----------
 const RESORT = {
@@ -1806,7 +1806,7 @@ function init() {
   });
 
   if ('serviceWorker' in navigator) {
-    navigator.serviceWorker.register('sw.js').catch((e) => console.warn('SW failed', e));
+    navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).catch((e) => console.warn('SW failed', e));
   }
 }
 

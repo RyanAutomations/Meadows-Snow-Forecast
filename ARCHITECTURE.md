@@ -353,6 +353,8 @@ fc = {
 | localStorage `sf.nwspoint.v1` | NWS grid lookup | permanent |
 | localStorage `sf.hint.v1` | install hint dismissed | permanent |
 
+**Fresh files on update:** the worker registers with `updateViaCache: 'none'`, caches the shell on install with `cache: 'reload'`, and revalidates shell files with `cache: 'no-cache'`, so GitHub Pages' 10-minute HTTP caching can't put old files into a new version's cache.
+
 **Versioning rule:** when shipping changes, bump `APP_VERSION` in `app/app.js` and `VERSION` in `app/sw.js` together. The new shell cache name forces clients to pick up new files (users may need to open the app twice).
 
 ## 14. Error handling

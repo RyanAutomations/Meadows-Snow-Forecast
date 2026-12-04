@@ -1,5 +1,5 @@
 /* Service worker: app shell cache-first, forecast data network-first with offline fallback. */
-const VERSION = 'v1.5.1';
+const VERSION = 'v1.5.2';
 const SHELL_CACHE = 'sf-shell-' + VERSION;
 const DATA_CACHE = 'sf-data-v1';
 const SHELL = ['./', './index.html', './styles.css', './app.js', './grid.js', './manifest.webmanifest',
@@ -7,7 +7,8 @@ const SHELL = ['./', './index.html', './styles.css', './app.js', './grid.js', '.
 const DATA_HOSTS = ['api.open-meteo.com', 'ensemble-api.open-meteo.com', 'api.weather.gov', 'wcc.sc.egov.usda.gov'];
 
 self.addEventListener('install', (e) => {
-  e.waitUntil(caches.open(SHELL_CACHE).then((c) => c.addAll(SHELL)).then(() => self.skipWaiting()));
+  // cache: 'reload' skips the browser's HTTP cache (GitHub Pages sends max-age=600), so a new version caches new files
+  e.waitUntil(caches.open(SHELL_CACHE).then((c) => c.addAll(SHELL.map((u) => new Request(u, { cache: 'reload' })))).then(() => self.skipWaiting()));
 });
 self.addEventListener('activate', (e) => {
   e.waitUntil(caches.keys().then((keys) => Promise.all(
@@ -38,7 +39,7 @@ self.addEventListener('fetch', (e) => {
     e.respondWith((async () => {
       const cache = await caches.open(SHELL_CACHE);
       const hit = await cache.match(req, { ignoreSearch: true });
-      const net = fetch(req).then((res) => { if (res.ok) cache.put(req, res.clone()); return res; }).catch(() => null);
+      const net = fetch(req, { cache: 'no-cache' }).then((res) => { if (res.ok) cache.put(req, res.clone()); return res; }).catch(() => null);
       return hit || (await net) || (await cache.match('./index.html'));
     })());
   }
