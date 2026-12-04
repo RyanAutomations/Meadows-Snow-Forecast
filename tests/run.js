@@ -1,5 +1,5 @@
 // Offline UI test: serves ../app, intercepts every API call with mock data, drives an iPhone-size browser.
-// Usage: node tests/run.js <mode>   modes: about | grid | near | ski | ok | sp | override | badmodel | nosnotel | fail | offline2
+// Usage: node tests/run.js <mode>   modes: hint | about | grid | near | ski | ok | sp | override | badmodel | nosnotel | fail | offline2
 // Needs Playwright: npm i -D playwright && npx playwright install chromium
 let chromium;
 try { ({ chromium } = require('playwright')); } catch (e) { ({ chromium } = require('/opt/npm-tools/node_modules/playwright')); }
@@ -65,6 +65,7 @@ const srv=http.createServer((q,s)=>{ let p=decodeURIComponent(q.url.split('?')[0
     await pg.screenshot({path:`${OUT}/sp-override.png`});
   }
   if(mode!=='grid' && mode!=='fail' && mode!=='offline2' && await pg.$('#viewSwitch button[data-view="near"]')){ await pg.click('#viewSwitch button[data-view="near"]'); await pg.waitForTimeout(200); }
+  if(mode==='hint'){ const vis=()=>pg.evaluate(()=>getComputedStyle(document.getElementById('installHint')).display); console.log('hint shown:', await vis()); await pg.click('#installClose'); console.log('after X:', await vis()); await pg.reload(); await pg.waitForTimeout(1500); console.log('after reload:', await vis()); }
   if(mode==='about'){ await pg.evaluate(()=>{document.querySelector('#aboutCard details').open=true; document.getElementById('aboutCard').scrollIntoView();}); await pg.waitForTimeout(200); await pg.screenshot({path:`${OUT}/about.png`}); await pg.evaluate(()=>window.scrollBy(0,700)); await pg.screenshot({path:`${OUT}/about2.png`}); }
   if(mode==='grid'){
     console.log('view:', await pg.evaluate(()=>state.settings.view));

@@ -4,6 +4,10 @@ Newest first. Each entry: what changed, why, and decisions made. Keep the "Next 
 
 ---
 
+## 1.6.2 (2026-12-03): Bookmark banner closes
+
+- Fix: tapping the X on the "Bookmark it" banner did nothing visible. `.install-hint { display: flex }` overrode the `hidden` attribute, so the banner also showed on every device and after it was dismissed. Added a global `[hidden] { display: none !important; }` rule. Reported by the owner.
+
 ## 1.6.1 (2026-12-03): About section
 
 - New collapsible **About Meadows Snow** card on every view (above the forecaster notes): a confident pitch for the sources and method. Every claim matches what the code does; it calls the blend "our blend" and makes no accuracy claims, since the data is public and the repo is public. Owner's request.
