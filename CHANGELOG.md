@@ -4,6 +4,10 @@ Newest first. Each entry: what changed, why, and decisions made. Keep the "Next 
 
 ---
 
+## 1.5.3 (2026-12-03): Bookmark wording
+
+- The one-time iPhone hint now says "Bookmark it: tap Share, then Add to Home Screen." instead of "Install: ..." (owner's request).
+
 ## 1.5.2 (2026-12-03): Updates show up on the next open
 
 - Fix: the service worker filled its new cache through the browser's HTTP cache, and GitHub Pages sends `max-age=600`, so a new version could cache the old `app.js` and keep showing it. Install now fetches the shell with `cache: 'reload'`, background refreshes use `cache: 'no-cache'`, and the worker registers with `updateViaCache: 'none'`. Found during the first live check of 1.5.1.

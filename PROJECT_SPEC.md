@@ -96,7 +96,7 @@ Layout follows the Snow-Forecast.com app screen the owner supplied (`docs/refere
    - The card header names the zone and where it is, and the starting base and its source.
 3. Units are °F only (owner decision, 2026-11-30); no °C toggle.
 
-Shared below the nav: status banner (errors, stale data, partial sources), one-time iOS install hint, NWS alert banners (tap to expand). Shared at the bottom: NWS forecaster notes (collapsed), "How this forecast works", data credits.
+Shared below the nav: status banner (errors, stale data, partial sources), one-time iOS bookmark hint ("Bookmark it: tap Share, then Add to Home Screen."), NWS alert banners (tap to expand). Shared at the bottom: NWS forecaster notes (collapsed), "How this forecast works", data credits.
 
 ### 7.1 7-Day Detail view
 
