@@ -121,7 +121,7 @@ No custom headers are sent (browsers can't set User-Agent and extra headers trig
 - Station: Mt Hood Test Site, #651, 5,380 ft. Values are start-of-day, inches.
 - Parsed defensively: `walk()` finds any object with `stationElement.elementCode` and a `values` array.
 - Second call for the 7-Day summary: same endpoint with `elements=SNWD&duration=HOURLY&beginDate=<now-30h as 'YYYY-MM-DD HH:mm'>&endDate=<now>`. `fetchSnotelHourly()` takes the latest reading and the reading closest to 24 h earlier (must be within 4 h) and returns `{ change, depthNow, hours, at }`. Shown as "Last 24 hrs" (a negative change shows 0 with "Depth down X" (settling/melt)").
-- **Unverified:** whether this API sends CORS headers, and whether it accepts the hour-and-minute date format for hourly requests. If the browser blocks it, the app falls back (section 3.6) and the UI asks the user to enter the depth.
+- Verified live on 2026-12-03: the API allows browser (CORS) requests and accepts the hour-and-minute format for hourly requests. If the browser blocks it, the app falls back (section 3.6) and the UI asks the user to enter the depth.
 
 ### 3.6 Open-Meteo model snow depth (fallback)
 
@@ -387,7 +387,6 @@ GitHub Pages via a GitHub Actions workflow: on push to `main`, upload `app/` as 
 
 ## 17. Known risks and unverified items
 
-- SNOTEL AWDB CORS (section 3.5).
 - Open-Meteo model ids (`ecmwf_ifs` 9 km) taken from docs; fallback chain covers rejection.
 - NOAA plans to retire HRRR in favor of RRFS; `gfs_seamless` should follow whatever Open-Meteo blends in.
 - Global models under-resolve Mt. Hood's terrain; big orographic storms may read low. A calibration multiplier is on the backlog.

@@ -4,6 +4,14 @@ Newest first. Each entry: what changed, why, and decisions made. Keep the "Next 
 
 ---
 
+## 1.5.1 (2026-12-03): Live on GitHub Pages, first live test
+
+- Deployed to GitHub Pages from the public repo `RyanAutomations/Meadows-Snow-Forecast` (`https://ryanautomations.github.io/Meadows-Snow-Forecast/`). Claude now pushes changes directly to `main`; each push redeploys.
+- **First run against live data passed:** all sources loaded (ECMWF 9 km, GFS/HRRR, GEM, ICON, ECMWF and GFS ensembles, NWS gridpoint, AFD), including **SNOTEL daily and hourly**, so the USDA API does allow browser (CORS) requests and the hour-and-minute date format works. Early-season SNOTEL depth was 4-5".
+- Fix: a Grid day with only one column left (for example just "night" today) had its header text and expand button run into the next day. Narrow headers now stack: short day name, then Ski Score and expand button.
+- Owner's name removed from all docs and comments (now "the owner") before publishing.
+- Added the hidden files the web upload skipped: `.gitignore`, `.cursorrules`, `app/.nojekyll`.
+
 ## 1.5.0 (2026-11-30): Grid view
 
 - **New Grid view, now the default**, modeled on the Snow-Forecast.com screen the owner sent (`docs/reference/forecast-grid-reference.png`) but with our own icons and colors and no Snow-Forecast branding.
@@ -87,10 +95,8 @@ Newest first. Each entry: what changed, why, and decisions made. Keep the "Next 
 - [ ] Check the Grid's period numbers against Snow-Forecast.com for a week or two, then decide whether to cancel that subscription.
 - [ ] Owner to adjust the bottom tab bar if the default doesn't fit how they use the app.
 - [ ] Tune Ski Score weights after a few real ski days (compare scores with how the days actually skied).
-- [ ] **First live test on iPhone.** Nothing has been run against the live APIs yet (built in a sandbox with mocked responses).
-- [ ] **Check SNOTEL loads in the browser.** If the snowpack card says "Weather model estimate" or Last 24 hrs says "Model estimate", AWDB is blocking CORS (or rejecting the hourly date format). Options: keep manual entry, or add a free proxy (e.g. a Cloudflare Worker).
+- [ ] Install on iPhone (Safari > Share > Add to Home Screen) and use it on the mountain.
 - [ ] Check the 7-day sustained wind and wind chill against the Meadows lift-status history on a windy day; tune `SUST_FACTOR` if needed.
-- [ ] Deploy: create GitHub repo, push this folder, copy `deploy/github-pages-workflow.yml` to `.github/workflows/pages.yml`, set Pages source to GitHub Actions.
 - [ ] Compare a few storms against Meadows' reported totals; add an orographic multiplier if forecasts run low.
 - [ ] Optional: more resorts via the `RESORT` config plus a picker.
 - [ ] Optional: show the last 7 days of observed SNOTEL depth left of "Now" on the snowpack chart.

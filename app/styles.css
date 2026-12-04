@@ -480,3 +480,8 @@ dialog.sheet { margin: auto auto 0; width: min(100vw, 448px); border-radius: 18p
 .gw-est { font-size: 9px; color: var(--muted); font-style: normal; }
 .gw-none { color: var(--muted); }
 .gh .ss { align-self: flex-start; }
+
+.gh { overflow: hidden; }
+.gh.narrow .gh-d { font-size: 11px; } .gh.narrow .gh-d b { font-size: 12px; }
+.gh-row { display: flex; align-items: center; gap: 3px; }
+.gh.narrow .gx { width: 20px; height: 20px; font-size: 11px; margin-left: 0; }

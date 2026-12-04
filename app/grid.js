@@ -215,8 +215,9 @@ function renderGrid(fc) {
     const ski = skiBadge(skiScore(fc, g.d, zid), g.d.i, ' sm');
     const exp = g.type === 'p'
       ? `<button class="gx" data-exp="${g.d.i}" aria-label="${gridState.expanded.has(g.d.i) ? 'Back to AM, PM, night' : 'Show 3-hour columns'} for ${l.md}">${gridState.expanded.has(g.d.i) ? '&#8722;' : '&#8644;'}</button>` : '';
-    return `<div class="gh${g.type === 'd' ? ' daily' : ''} t-${g.d.zones[zid].tier}" style="width:${g.w}px">
-      <div class="gh-d"><b>${g.type === 'd' ? dow.slice(0, 2) : dow}</b> ${dnum}${exp}</div>${ski}</div>`;
+    const narrow = g.w < 100;   // a day with only one column left (e.g. tonight): stack the parts
+    return `<div class="gh${g.type === 'd' ? ' daily' : ''}${narrow ? ' narrow' : ''} t-${g.d.zones[zid].tier}" style="width:${g.w}px">
+      <div class="gh-d"><b>${g.type === 'd' || narrow ? dow.slice(0, 2) : dow}</b> ${dnum}${narrow ? '' : exp}</div>${narrow ? `<div class="gh-row">${ski}${exp}</div>` : ski}</div>`;
   }).join('');
   const per = cols.map((c, k) => `<div class="gp${c.type === 'd' ? ' daily' : ''}${k && cols[k - 1].d !== c.d ? ' dstart' : ''}" style="width:${w(c)}px">${c.type === 'd' ? 'day' : c.label}</div>`).join('');
   const cell = (k, inner, cls = '') => `<div class="gc${cols[k].type === 'd' ? ' daily' : ''}${k && cols[k - 1].d !== cols[k].d ? ' dstart' : ''} ${cls}" style="width:${w(cols[k])}px">${inner}</div>`;
