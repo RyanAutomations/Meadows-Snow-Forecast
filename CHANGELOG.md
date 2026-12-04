@@ -4,6 +4,10 @@ Newest first. Each entry: what changed, why, and decisions made. Keep the "Next 
 
 ---
 
+## 1.6.3 (2026-12-03): About in the bottom bar
+
+- Bottom tab bar: **About** (info icon) replaces Alerts. It opens the About Meadows Snow card and scrolls it into view. NWS alerts still show as banners at the top of every view, and the forecaster notes card is unchanged. Owner's request.
+
 ## 1.6.2 (2026-12-03): Bookmark banner closes
 
 - Fix: tapping the X on the "Bookmark it" banner did nothing visible. `.install-hint { display: flex }` overrode the `hidden` attribute, so the banner also showed on every device and after it was dismissed. Added a global `[hidden] { display: none !important; }` rule. Reported by the owner.
@@ -114,7 +118,6 @@ Newest first. Each entry: what changed, why, and decisions made. Keep the "Next 
 ## Next steps / open items
 
 - [ ] Check the Grid's period numbers against Snow-Forecast.com for a week or two, then decide whether to cancel that subscription.
-- [ ] Owner to adjust the bottom tab bar if the default doesn't fit how they use the app.
 - [ ] Tune Ski Score weights after a few real ski days (compare scores with how the days actually skied).
 - [ ] Install on iPhone (Safari > Share > Add to Home Screen) and use it on the mountain.
 - [ ] Check the 7-day sustained wind and wind chill against the Meadows lift-status history on a windy day; tune `SUST_FACTOR` if needed.

@@ -2,7 +2,7 @@
 /* Meadows Snow: elevation-split snowfall forecast to 35 days.
    Data: Open-Meteo (forecast + ensemble APIs, CC BY 4.0) and NOAA NWS (api.weather.gov). */
 
-const APP_VERSION = '1.6.2';
+const APP_VERSION = '1.6.3';
 
 // ---------- Resort config (add more resorts here later) ----------
 const RESORT = {
@@ -1656,13 +1656,12 @@ function initTabBar() {
       else window.scrollTo({ top: 0, behavior: 'smooth' });
     } else if (t === 'snowpack') {
       go('extended', () => { const c = document.querySelector('.sp-card'); if (c) c.scrollIntoView({ behavior: 'smooth', block: 'start' }); });
-    } else if (t === 'alerts') {
-      const a = document.querySelector('#alerts .alert');
-      const afd = $('#afdCard');
-      if (!afd.hidden) afd.querySelector('details').open = true;
-      const target = a || (!afd.hidden ? afd : null);
-      if (target) target.scrollIntoView({ behavior: 'smooth', block: 'center' });
-      else setStatus('No active NWS alerts or forecaster notes loaded right now.', '');
+    } else if (t === 'about') {
+      const card = $('#aboutCard');
+      card.querySelector('details').open = true;
+      // scroll so the card's top sits just under the sticky header and nav
+      const nav = document.querySelector('.sticky-nav'), top = nav ? nav.getBoundingClientRect().bottom : 140;
+      window.scrollTo({ top: window.scrollY + card.getBoundingClientRect().top - top - 8, behavior: 'smooth' });
     } else if (t === 'settings') {
       $('#settingsBtn').click();
     }

@@ -76,7 +76,7 @@ Three views, switched with pills at the top of the screen:
 | `7-Day` | **7-Day Detail** | On-mountain and weekend prep: what to wear, which zone to ski, when storms hit | |
 | `Outlook` | **Extended Outlook** | Multi-week trip planning: storm cycles and snowpack trend to day 35 | |
 
-**Bottom tab bar** (fixed, safe-area aware): `Forecast` (back to the top of the current forecast view; from Outlook it goes to Grid), `Snowpack` (Outlook view, scrolled to the snowpack chart), `Alerts` (scrolls to NWS alerts, or opens the forecaster notes), `Settings` (opens Settings).
+**Bottom tab bar** (fixed, safe-area aware): `Forecast` (back to the top of the current forecast view; from Outlook it goes to Grid), `Snowpack` (Outlook view, scrolled to the snowpack chart), `About` (opens the About Meadows Snow card and scrolls to it; replaced `Alerts` in v1.6.3, since NWS alerts already show as banners at the top), `Settings` (opens Settings).
 
 Top of screen (sticky):
 1. Header: resort name, "Updated <time>" stamp, refresh button, settings button.
