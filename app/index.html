@@ -127,6 +127,39 @@
         <section id="days" class="days"></section>
       </div>
 
+      <section class="card pitch" id="aboutCard">
+        <details>
+          <summary><div><h2>About Meadows Snow</h2><span class="small muted">The sources and the method behind every number</span></div></summary>
+          <div class="pitch-body">
+            <p class="pitch-lead">Built for one mountain. Meadows Snow is a forecast engine tuned to Mt. Hood Meadows, from the main lodge at 5,366 ft to the top of Cascade Express at 7,300 ft, rebuilt from fresh model data every time you open it.</p>
+
+            <h3>Four models, one consensus</h3>
+            <p>Every refresh pulls four independent weather models: ECMWF at 9 km, NOAA's GFS with the 3 km HRRR for the first 48 hours, Canada's GEM and Germany's ICON. Each runs through the same elevation-specific snow engine, and the median sets the call, so no single outlier model ever writes your forecast.</p>
+
+            <h3>82-run ensemble</h3>
+            <p>51 ECMWF and 31 GFS ensemble runs show how far the atmosphere could swing. Their spread sets each day's range, the odds of a 1", 6" or 12"+ day, and a confidence score on every one of the 35 days.</p>
+
+            <h3>Lead-time weighted blending</h3>
+            <p>Our blend shifts weight as skill decays: the detailed models carry 75% of the call for the next 3 days, then hand off to the ensemble, which carries 65% from day 8 and all of it past day 16.</p>
+
+            <h3>Elevation-resolved snow physics</h3>
+            <p>Hour by hour, every bit of precipitation is converted to snow at each zone's own temperature, with snow-to-water ratios from 18:1 cold smoke down to 6:1 Cascade concrete. Snow level, rain risk and the quality tag on every block come from the same calculation.</p>
+
+            <h3>Ground truth</h3>
+            <p>Forecaster-edited snow levels and active alerts from the National Weather Service in Portland, and live snow depth from the USDA SNOTEL sensor at 5,380 ft next to the base area, which anchors the snowpack projection.</p>
+
+            <h3>Ridge-top wind</h3>
+            <p>Summit gusts combine surface wind with free-air wind at 7,300 ft and are checked against your lift-hold thresholds during lift hours, so a powder day with Cascade Express on hold gets flagged.</p>
+
+            <h3>Ski Score</h3>
+            <p>One number from 0 to 100 that weighs fresh snow, the storm cycle, temperature, freezing level, rain, wind and sky. Tap any score to see exactly how it was built.</p>
+
+            <p class="pitch-close">No ads, no accounts, no paywall. Public data, a sharper method.</p>
+            <p class="small muted">Independent project, not affiliated with Mt. Hood Meadows. Forecasts can be wrong; check the official snow report and lift status before you go.</p>
+          </div>
+        </details>
+      </section>
+
       <section class="card" id="afdCard" hidden>
         <details>
           <summary><h2>Forecaster notes (NWS)</h2><span id="afdTime" class="small muted"></span></summary>

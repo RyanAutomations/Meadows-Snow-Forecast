@@ -4,6 +4,10 @@ Newest first. Each entry: what changed, why, and decisions made. Keep the "Next 
 
 ---
 
+## 1.6.1 (2026-12-03): About section
+
+- New collapsible **About Meadows Snow** card on every view (above the forecaster notes): a confident pitch for the sources and method. Every claim matches what the code does; it calls the blend "our blend" and makes no accuracy claims, since the data is public and the repo is public. Owner's request.
+
 ## 1.6.0 (2026-12-03): Ski Score out of 100, labeled in the Grid
 
 - Ski Score now shows as a whole number out of 100 (was 0-10 with one decimal) everywhere: Grid headers, 7-Day cards, Outlook list and chart, and the breakdown sheet (each component x 10). Same formula; tiers are now 90+ Epic Powder, 75-89 Great, 50-74 Fair, under 50 Rough / Hold Risk. Owner's request.

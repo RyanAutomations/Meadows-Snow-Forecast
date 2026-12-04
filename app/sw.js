@@ -1,5 +1,5 @@
 /* Service worker: app shell cache-first, forecast data network-first with offline fallback. */
-const VERSION = 'v1.6.0';
+const VERSION = 'v1.6.1';
 const SHELL_CACHE = 'sf-shell-' + VERSION;
 const DATA_CACHE = 'sf-data-v1';
 const SHELL = ['./', './index.html', './styles.css', './app.js', './grid.js', './manifest.webmanifest',

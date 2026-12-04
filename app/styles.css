@@ -488,3 +488,12 @@ dialog.sheet { margin: auto auto 0; width: min(100vw, 448px); border-radius: 18p
 
 .gl-head { align-items: flex-end; padding-bottom: 8px; }
 .gl-ski { font-size: 11px; line-height: 1.15; color: #c3cfe2; font-weight: 700; }
+
+/* About (pitch) */
+.pitch { background: linear-gradient(160deg, #15233d 0%, var(--card) 60%); border: 1px solid #24365a; }
+.pitch summary > div { display: flex; flex-direction: column; gap: 2px; }
+.pitch-body { padding-top: 6px; }
+.pitch-lead { font-size: 15px; line-height: 1.45; color: var(--text); margin: 8px 0 12px; }
+.pitch-body h3 { font-size: 13px; text-transform: uppercase; letter-spacing: 0.6px; color: var(--snow); margin: 14px 0 4px; }
+.pitch-body p { font-size: 14px; line-height: 1.5; color: #c3cfe2; margin: 0 0 6px; }
+.pitch-close { font-weight: 700; color: var(--text) !important; margin-top: 14px !important; }
