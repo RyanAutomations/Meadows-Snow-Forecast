@@ -1,0 +1,230 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Meadows Snow</title>
+  <meta name="description" content="Mt. Hood Meadows snowfall forecast by elevation, out to 35 days.">
+  <meta name="theme-color" content="#0b1220">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Meadows Snow">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="icons/icon-180.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+  <link rel="preconnect" href="https://api.open-meteo.com" crossorigin>
+  <link rel="preconnect" href="https://ensemble-api.open-meteo.com" crossorigin>
+  <link rel="preconnect" href="https://api.weather.gov" crossorigin>
+  <link rel="preconnect" href="https://wcc.sc.egov.usda.gov" crossorigin>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="app">
+    <header class="top">
+      <div class="title">
+        <h1 id="resortName">Mt. Hood Meadows</h1>
+        <div id="updated" class="muted small">Loading forecast...</div>
+      </div>
+      <button id="refreshBtn" class="icon-btn" aria-label="Refresh forecast">
+        <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M12 4a8 8 0 0 1 7.75 6h-2.1A6 6 0 1 0 18 14h2.08A8 8 0 1 1 12 4Zm5-1 4 4-4 4V8.1A6 6 0 0 0 17 8V3Z"/></svg>
+      </button>
+      <button id="settingsBtn" class="icon-btn" aria-label="Settings">
+        <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M19.4 13a7.6 7.6 0 0 0 0-2l2.1-1.6-2-3.5-2.5 1a7.3 7.3 0 0 0-1.7-1L15 3.3h-4l-.4 2.6a7.3 7.3 0 0 0-1.7 1l-2.5-1-2 3.5L6.6 11a7.6 7.6 0 0 0 0 2l-2.1 1.6 2 3.5 2.5-1a7.3 7.3 0 0 0 1.7 1l.3 2.6h4l.4-2.6a7.3 7.3 0 0 0 1.7-1l2.5 1 2-3.5ZM13 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7Z" transform="translate(-1 0)"/></svg>
+      </button>
+    </header>
+
+    <div class="sticky-nav">
+      <div class="view-switch" id="viewSwitch" role="tablist" aria-label="View">
+        <button role="tab" data-view="grid">Grid</button>
+        <button role="tab" data-view="near">7-Day</button>
+        <button role="tab" data-view="extended">Outlook</button>
+      </div>
+      <nav class="zones" id="zoneTabs" role="tablist" aria-label="Mountain zone"></nav>
+    </div>
+
+    <main>
+      <div id="status" class="status" hidden></div>
+      <div id="installHint" class="install-hint" hidden>
+        <span>Install: tap <b>Share</b>, then <b>Add to Home Screen</b>.</span>
+        <button id="installClose" aria-label="Dismiss">✕</button>
+      </div>
+      <section id="alerts"></section>
+      <div id="viewGrid" hidden>
+        <div id="gridBody"></div>
+      </div>
+
+      <div id="viewNear" hidden>
+        <section id="nearSummary" class="near-summary"></section>
+        <div class="near-ctl">
+          <h2>Next 7 days</h2>
+          <div class="seg-mini" id="blockSize" role="group" aria-label="Time block size">
+            <button data-hrs="6" aria-pressed="true">6-hr</button>
+            <button data-hrs="3" aria-pressed="false">3-hr</button>
+          </div>
+        </div>
+        <section id="nearDays" class="near-days"></section>
+        <p class="small muted near-note">Tap a day to open or close its time blocks. Snow in each block is the model median, scaled to match the day total. "By first chair" counts snow from 6 PM the night before to 9 AM.</p>
+      </div>
+
+      <div id="viewExtended" hidden>
+        <section class="card sp-start" id="spStartCard">
+          <div class="sp-start-main">
+            <div class="lbl" id="spStartZone">Snow depth now</div>
+            <div class="val" id="spStartVal">-</div>
+            <div class="small muted" id="spStartSrc"></div>
+          </div>
+          <button id="spSetBtn" class="btn-secondary">Set</button>
+        </section>
+
+        <section class="card sp-card">
+          <div class="sp-top">
+            <div class="sp-legend small">
+              <span><i class="sw sp-base-sw"></i>Base snowpack</span>
+              <span><i class="sw sp-accum-sw"></i>Added since today</span>
+              <span><i class="sw sp-new-sw"></i>Day's new snow</span>
+              <span><i class="sw sp-conf-sw"></i>Confidence</span>
+              <span><i class="sw sp-best-sw"></i>Best ski days</span>
+            </div>
+            <div class="seg-mini" id="spZoom" role="group" aria-label="Chart zoom">
+              <button data-zoom="fit" aria-pressed="true">All</button>
+              <button data-zoom="zoom" aria-pressed="false">Zoom</button>
+            </div>
+          </div>
+          <p class="small sp-axis-note" id="spAxisNote"></p>
+          <div class="sp-wrap" id="spWrap">
+            <div class="sp-callrow">
+              <div class="sp-callout" id="spCallout"></div>
+              <div class="sp-caret" id="spCaret"></div>
+            </div>
+            <div class="sp-chart">
+              <svg id="spAxisL" class="sp-axis l" width="30" height="230" aria-hidden="true"></svg>
+              <div class="sp-scroll" id="spScroll"><svg id="spPlot" role="img" aria-label="Projected snow depth by day with forecast confidence"></svg></div>
+              <svg id="spAxisR" class="sp-axis r" width="36" height="230" aria-hidden="true"></svg>
+            </div>
+          </div>
+          <p class="small muted sp-hint" id="spHint"></p>
+          <p class="small muted sp-hint">Faded bars and the colored strip under each day show lower confidence.</p>
+          <p class="small sp-hint sp-conf-note" id="spConfNote"></p>
+        </section>
+
+        <section id="spTiles" class="tiles"></section>
+
+        <section class="card">
+          <details>
+            <summary><h2>How the snowpack projection works</h2></summary>
+            <div class="about small">
+              <p><b>Starting depth:</b> your own entry from the resort snow report if you set one in the last 3 days. Otherwise the Mt Hood Test Site SNOTEL (USDA NRCS, 5,380 ft, next to the Meadows base area), start-of-day reading. Otherwise a weather model estimate, which is rough in the mountains.</p>
+              <p><b>Zones:</b> depth is scaled about 12% per 1,000 ft of elevation from where it was measured, so Mid and Summit read deeper than Base. Wind scouring on the upper mountain isn't modeled.</p>
+              <p><b>Chart scale:</b> when there's already snow on the ground, the left scale starts just below the lowest base instead of 0 (marked by the zigzag), so the existing pack takes about a fifth of the height and new snow gets the rest. All numbers in the scale and the callout are true depths.</p>
+              <p><b>Each day:</b> base = yesterday's base after settling, melt and rain. The lighter band is settled snow added by storms since today; the bright cap is that day's new snow. New snow is that day's forecast for the zone. New snow settles to about 80% of its depth the next day, and the older pack settles about 0.5% a day.</p>
+              <p><b>Melt and rain:</b> about 0.05" of water melts per degree-day above 32°F (daily mean temperature for the zone). Rain on snow takes off about 1.5" of depth per inch of rain.</p>
+              <p><b>Confidence:</b> the same per-day score as the daily forecast. The base gets less certain as errors build up over time, so read the far end as a direction, not a number.</p>
+            </div>
+          </details>
+        </section>
+        <div class="list-head"><h2>Daily outlook, 35 days</h2><span class="small muted">Tap a day for detail</span></div>
+        <section id="days" class="days"></section>
+      </div>
+
+      <section class="card" id="afdCard" hidden>
+        <details>
+          <summary><h2>Forecaster notes (NWS)</h2><span id="afdTime" class="small muted"></span></summary>
+          <pre id="afdText" class="afd"></pre>
+        </details>
+      </section>
+
+      <section class="card">
+        <details>
+          <summary><h2>How this forecast works</h2></summary>
+          <div class="about small">
+            <p><b>7-Day Detail:</b> each day is split into 6-hour (or 3-hour) blocks using hourly model data. Precip type comes from how much of the block's precipitation falls as snow at that zone (80%+ snow, 20-80% mix, under 20% rain). Wind chill uses the NWS formula with the zone's sustained wind. Snow quality tags come from the snow-to-water ratio of new snow, or from recent snow, rain and temperature when nothing is falling.</p>
+            <p><b>Ski Score (0-10):</b> starts at 3.5 for an ordinary open day, then adds points for fresh snow from 6 PM the night before to noon (up to +4.5), the prior 3 days of storm snow (up to +1.0), ideal 15-28°F temps (+1.0), dry powder, a low freezing level and sunny skies, plus a bluebird bonus after a 4"+ dump. It subtracts for warm temps, rain (up to -2.0) and summit gusts during lift hours (-3.0 when lifts are likely on hold, -4.0 when gusts run 15 mph past that). Tap any score to see its breakdown.</p>
+            <p><b>Days 1-16:</b> four weather models (ECMWF 9 km, GFS with HRRR, Canadian GEM, German ICON) are run through the same snow math for each zone. The day total blends the model median with the ensemble median. The range shows where the models and ensembles disagree.</p>
+            <p><b>Days 17-35:</b> the 31-member GFS ensemble. Treat these as storm-cycle trends, not totals to plan around.</p>
+            <p><b>Zone snow:</b> each hour, the model's precipitation is converted at that zone's temperature. Rain above about 36°F, all snow below about 31°F, mixed in between. Snow-to-water ratio runs from about 18:1 in very cold air to 6:1 near freezing, which drives the quality label.</p>
+            <p><b>Confidence:</b> starts from how fast forecast skill fades with lead time, then drops further when the ensemble members and models disagree. High 70%+, Medium 45-69%, Low 25-44%, Trend under 25%.</p>
+            <p><b>Wind:</b> summit gusts combine the model's surface gust with free-air wind at 7,300 ft (about 1.3x the free-air speed). The lift-hold flag uses the highest gust from 8 AM to 4 PM.</p>
+            <p><b>Snow level:</b> NWS official snow level where available (about 7 days), then freezing level minus 1,000 ft.</p>
+            <p><b>Known limits:</b> global models smooth out Mt. Hood, so big orographic storms can run higher than shown, and east-wind events can run drier. Compare with the NWS line in each day's detail.</p>
+          </div>
+        </details>
+      </section>
+
+      <footer class="small muted">
+        Weather data by <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo.com</a> (CC BY 4.0) and
+        <a href="https://www.weather.gov/pqr/" target="_blank" rel="noopener">NOAA National Weather Service</a>. Snowpack from
+        <a href="https://wcc.sc.egov.usda.gov/reportGenerator/view/customSingleStationReport/daily/651:OR:SNTL/-7,0/SNWD::value,WTEQ::value" target="_blank" rel="noopener">USDA NRCS SNOTEL</a>.
+        Not affiliated with Mt. Hood Meadows. <span id="ver"></span>
+      </footer>
+    </main>
+  </div>
+
+  <dialog id="settings">
+    <form method="dialog" class="settings">
+      <h2>Settings</h2>
+      <label>Default zone
+        <select id="setZone">
+          <option value="base">Base (main lodge, 5,366 ft)</option>
+          <option value="mid">Mid (top of Mt. Hood Express, 6,540 ft)</option>
+          <option value="summit">Summit (top of Cascade Express, 7,300 ft)</option>
+        </select>
+      </label>
+      <label>Wind caution (summit gust, mph)
+        <input id="setAmber" type="number" inputmode="numeric" min="10" max="120">
+      </label>
+      <label>Likely lift holds (summit gust, mph)
+        <input id="setRed" type="number" inputmode="numeric" min="10" max="150">
+      </label>
+      <button type="button" id="clearCache" class="btn-secondary">Clear saved forecast</button>
+      <div class="settings-actions">
+        <button value="cancel" class="btn-secondary">Cancel</button>
+        <button value="save" id="saveSettings" class="btn-primary">Save</button>
+      </div>
+    </form>
+  </dialog>
+
+  <nav class="tabbar" id="tabBar" aria-label="Sections">
+    <button data-tab="forecast" class="on"><svg viewBox="0 0 24 24" width="22" height="22"><path d="M4 18h16M6 18V9m4 9V5m4 13v-7m4 7v-4" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/></svg>Forecast</button>
+    <button data-tab="snowpack"><svg viewBox="0 0 24 24" width="22" height="22"><path d="M2 20 9 8l4 5 3-4 6 11Z" fill="currentColor" opacity=".5"/><path d="M2 20h20" stroke="currentColor" stroke-width="2"/></svg>Snowpack</button>
+    <button data-tab="alerts"><svg viewBox="0 0 24 24" width="22" height="22"><path d="M12 3a6 6 0 0 0-6 6v4l-2 3h16l-2-3V9a6 6 0 0 0-6-6Zm-2 15a2 2 0 0 0 4 0" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linejoin="round"/></svg>Alerts</button>
+    <button data-tab="settings"><svg viewBox="0 0 24 24" width="22" height="22"><circle cx="12" cy="12" r="3.2" stroke="currentColor" stroke-width="1.8" fill="none"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>Settings</button>
+  </nav>
+
+  <dialog id="ssDlg" class="sheet">
+    <form method="dialog" class="settings">
+      <h2 id="ssTitle">Ski Score</h2>
+      <p id="ssSummary" class="ss-summary"></p>
+      <dl id="ssParts" class="kv ss-parts"></dl>
+      <p id="ssNote" class="small muted" style="margin:0"></p>
+      <p class="small muted" style="margin:0">9.0+ Epic Powder · 7.5-8.9 Great · 5.0-7.4 Fair · under 5 Rough / Hold Risk</p>
+      <div class="settings-actions"><button value="close" class="btn-primary">Done</button></div>
+    </form>
+  </dialog>
+
+  <dialog id="depthDlg">
+    <form method="dialog" class="settings">
+      <h2>Set today's snow depth</h2>
+      <p class="small muted" style="margin:0">Use the number from the Mt. Hood Meadows snow report. It overrides SNOTEL for 3 days.</p>
+      <label>Depth (inches)
+        <input id="depthVal" type="number" inputmode="decimal" min="0" max="600" step="1" placeholder="e.g. 42">
+      </label>
+      <label>Measured at
+        <select id="depthZone">
+          <option value="base">Base, main lodge (5,366 ft)</option>
+          <option value="mid">Top of Mt. Hood Express (6,540 ft)</option>
+          <option value="summit">Top of Cascade Express (7,300 ft)</option>
+        </select>
+      </label>
+      <button type="button" id="depthClear" class="btn-secondary">Use SNOTEL instead</button>
+      <div class="settings-actions">
+        <button value="cancel" class="btn-secondary">Cancel</button>
+        <button value="save" class="btn-primary">Save</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script src="app.js"></script>
+  <script src="grid.js"></script>
+</body>
+</html>

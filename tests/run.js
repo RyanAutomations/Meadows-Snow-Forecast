@@ -1,0 +1,138 @@
+// Offline UI test: serves ../app, intercepts every API call with mock data, drives an iPhone-size browser.
+// Usage: node tests/run.js <mode>   modes: grid | near | ski | ok | sp | override | badmodel | nosnotel | fail | offline2
+// Needs Playwright: npm i -D playwright && npx playwright install chromium
+let chromium;
+try { ({ chromium } = require('playwright')); } catch (e) { ({ chromium } = require('/opt/npm-tools/node_modules/playwright')); }
+const http=require('http'), fs=require('fs'), path=require('path');
+const M=require('./mock.js');
+const ROOT=path.resolve(__dirname,'..','app');
+const OUT=path.join(__dirname,'output'); fs.mkdirSync(OUT,{recursive:true});
+const srv=http.createServer((q,s)=>{ let p=decodeURIComponent(q.url.split('?')[0]); if(p.endsWith('/'))p+='index.html'; const f=path.join(ROOT,p); if(!fs.existsSync(f)){s.writeHead(404);return s.end();} const ext=path.extname(f); s.writeHead(200,{'content-type':{'.html':'text/html','.js':'text/javascript','.css':'text/css','.png':'image/png','.webmanifest':'application/manifest+json'}[ext]||'text/plain'}); fs.createReadStream(f).pipe(s); }).listen(8765);
+(async()=>{
+  const mode=process.argv[2]||'ok';
+  const b=await chromium.launch(); const ctx=await b.newContext({viewport:{width:390,height:844},deviceScaleFactor:2,hasTouch:true,isMobile:true,userAgent:'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1', serviceWorkers:'block'});
+  const pg=await ctx.newPage(); const logs=[]; pg.on('console',m=>logs.push(m.type()+': '+m.text())); pg.on('pageerror',e=>logs.push('PAGEERR '+e.message));
+  const reqs=[];
+  await pg.route(/open-meteo\.com|weather\.gov|usda\.gov/, async (route)=>{ const u=new URL(route.request().url()); reqs.push(u.hostname+u.pathname+' models='+u.searchParams.get('models'));
+    const j=(o)=>route.fulfill({status:200,contentType:'application/json',headers:{'access-control-allow-origin':'*'},body:JSON.stringify(o)});
+    if(mode==='fail') return route.abort();
+    if(u.hostname==='api.open-meteo.com'){ if(u.searchParams.get('hourly')==='snow_depth'){ const els=u.searchParams.get('elevation').split(','); return j(els.map((e,i)=>({hourly_units:{time:'iso8601',snow_depth:'m'},hourly:{time:M.times1(),snow_depth:Array(24).fill(0.6+0.2*i)}}))); } const models=u.searchParams.get('models').split(',');
+      if(mode==='badmodel' && models.includes('ecmwf_ifs')) return route.fulfill({status:400,contentType:'application/json',body:JSON.stringify({error:true,reason:'Invalid model'})});
+      if(u.searchParams.get('hourly').includes('hPa')) return j(M.upper());
+      if(u.searchParams.get('hourly')==='snow_depth'){ const els=u.searchParams.get('elevation').split(','); return j(els.map((e,i)=>({hourly_units:{time:'iso8601',snow_depth:'m'},hourly:{time:M.times1(),snow_depth:Array(24).fill(0.6+0.2*i)}}))); } return j(M.det(models,u.searchParams.get('elevation').split(',').map(Number),+(u.searchParams.get('past_days')||0))); }
+    if(u.hostname==='ensemble-api.open-meteo.com'){ const m=u.searchParams.get('models'); return j(m==='gfs05'?M.ens(31,35):M.ens(51,15)); }
+    if(u.hostname==='wcc.sc.egov.usda.gov'){ if(mode==='nosnotel') return route.abort(); if(u.searchParams.get('duration')==='HOURLY'){ const hv=[]; for(let k=30;k>=0;k--){ const d=new Date(Date.now()-k*3600e3); const loc=new Intl.DateTimeFormat('sv-SE',{timeZone:'America/Los_Angeles',dateStyle:'short',timeStyle:'short'}).format(d); hv.push({date:loc,value:34+Math.max(0,(24-k))*0.25}); } return j([{stationTriplet:'651:OR:SNTL',data:[{stationElement:{elementCode:'SNWD'},values:hv}]}]); } const vals=[]; for(let k=10;k>=0;k--){ const d=new Date(Date.now()-k*86400e3).toISOString().slice(0,10); vals.push({date:d,value:30+(10-k)}); } return j([{stationTriplet:'651:OR:SNTL',data:[{stationElement:{elementCode:'SNWD',storedUnitCode:'in'},values:vals},{stationElement:{elementCode:'WTEQ'},values:vals.map(v=>({date:v.date,value:v.value*0.3}))}]}]); }
+    if(u.pathname.startsWith('/points')) return j({properties:{gridId:'PQR',gridX:150,gridY:90,forecastGridData:'https://api.weather.gov/gridpoints/PQR/150,90'}});
+    if(u.pathname.startsWith('/gridpoints')) return j(M.nwsGrid());
+    if(u.pathname.startsWith('/alerts')) return j({features:[{properties:{event:'Winter Storm Warning',headline:'Winter Storm Warning until Tue 4 AM',ends:new Date(Date.now()+86400e3).toISOString(),description:'Heavy snow expected above 4000 ft. Total accumulations 12 to 20 inches.'}}]});
+    if(u.pathname.includes('/types/AFD/locations')) return j({'@graph':[{id:'abc','@id':'https://api.weather.gov/products/abc'}]});
+    if(u.pathname.startsWith('/products/')) return j({issuanceTime:new Date().toISOString(),productText:'Area Forecast Discussion\nNational Weather Service Portland OR\n\n.SYNOPSIS...A strong atmospheric river arrives tonight with heavy Cascade snow.\n\n&&'});
+    return route.abort();
+  });
+  await pg.goto('http://localhost:8765/'); await pg.waitForTimeout(2500);
+  if(mode==='offline2'){ await pg.route(/open-meteo\.com|weather\.gov/, r=>r.abort()); await pg.reload(); await pg.waitForTimeout(2000); }
+  await pg.screenshot({path:`${OUT}/shot-${mode}.png`,fullPage:false});
+  if(mode==='sp'){
+    await pg.click('#viewSwitch button[data-view="extended"]'); await pg.waitForTimeout(300);
+    await pg.screenshot({path:`${OUT}/sp-${mode}.png`});
+    const box=await pg.locator('#spPlot').boundingBox();
+    // simulate finger scrub
+    const cdp=await ctx.newCDPSession(pg);
+    const y=box.y+box.height*0.6; const pts=[0.05,0.2,0.4,0.55];
+    await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:box.x+box.width*pts[0],y}]});
+    for(const f of pts.slice(1)) await cdp.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:box.x+box.width*f,y}]});
+    await pg.waitForTimeout(150);
+    await pg.screenshot({path:`${OUT}/sp-scrub-${mode}.png`});
+    await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
+    console.log('selected after scrub:', await pg.evaluate(()=>document.querySelector('.co-date').textContent.trim()));
+    await pg.click('#spZoom button[data-zoom="zoom"]'); await pg.waitForTimeout(200);
+    await pg.evaluate(()=>document.getElementById('spScroll').scrollLeft=300); await pg.waitForTimeout(100);
+    const b2=await pg.locator('#spScroll').boundingBox(); await pg.mouse.click(b2.x+150,b2.y+150); await pg.waitForTimeout(150);
+    await pg.locator('.sp-card').screenshot({path:`${OUT}/sp-zoom-${mode}.png`});
+    console.log('zoom selected:', await pg.evaluate(()=>document.querySelector('.co-date').textContent.trim()));
+    await pg.evaluate(()=>window.scrollTo(0,900)); await pg.screenshot({path:`${OUT}/sp-lower-${mode}.png`});
+    console.log('start:', await pg.textContent('#spStartSrc'));
+  }
+  if(mode==='override'){
+    await pg.click('#viewSwitch button[data-view="extended"]'); await pg.waitForTimeout(200);
+    await pg.click('#spSetBtn'); await pg.fill('#depthVal','50'); await pg.selectOption('#depthZone','base');
+    await pg.click('#depthDlg button[value="save"]'); await pg.waitForTimeout(200);
+    console.log('override:', await pg.textContent('#spStartVal'), '|', await pg.textContent('#spStartSrc'));
+    await pg.click('#zoneTabs button[data-zone="summit"]'); await pg.waitForTimeout(150);
+    console.log('summit:', await pg.textContent('#spStartVal'), '|', await pg.textContent('#spStartSrc'));
+    await pg.click('#spSetBtn'); await pg.click('#depthClear'); await pg.waitForTimeout(150);
+    console.log('cleared:', await pg.textContent('#spStartSrc'));
+    await pg.screenshot({path:`${OUT}/sp-override.png`});
+  }
+  if(mode!=='grid' && mode!=='fail' && mode!=='offline2' && await pg.$('#viewSwitch button[data-view="near"]')){ await pg.click('#viewSwitch button[data-view="near"]'); await pg.waitForTimeout(200); }
+  if(mode==='grid'){
+    console.log('view:', await pg.evaluate(()=>state.settings.view));
+    await pg.evaluate(()=>{ const h=document.getElementById('installHint'); if(h) h.hidden=true; document.querySelector('.gm').scrollIntoView(); window.scrollBy(0,-150); });
+    await pg.screenshot({path:`${OUT}/grid-top.png`});
+    await pg.screenshot({path:`${OUT}/grid-full.png`,fullPage:true});
+    const info=await pg.evaluate(()=>({cols:document.querySelectorAll('.g-per .gp').length, days:document.querySelectorAll('.g-head .gh').length, w:document.getElementById('gmScroll').scrollWidth, overflow: document.documentElement.scrollWidth}));
+    console.log('grid:', JSON.stringify(info));
+    console.log('first cols:', await pg.evaluate(()=>[...document.querySelectorAll('.g-per .gp')].slice(0,8).map(e=>e.textContent).join(' ')));
+    console.log('base row:', await pg.evaluate(()=>[...document.querySelectorAll('.gr-base .gc')].slice(0,8).map(e=>e.textContent).join(' ')));
+    console.log('conf row:', await pg.evaluate(()=>[...document.querySelectorAll('.gr-conf .gc')].filter((e,i)=>i%6==0).map(e=>e.textContent).join(' ')));
+    await pg.evaluate(()=>{document.getElementById('gmScroll').scrollLeft=700;}); await pg.waitForTimeout(200);
+    await pg.locator('.eg').screenshot({path:`${OUT}/grid-elev-scrolled.png`});
+    await pg.click('.gx[data-exp="1"]'); await pg.waitForTimeout(200);
+    console.log('after expand cols:', await pg.evaluate(()=>document.querySelectorAll('.g-per .gp').length));
+    await pg.locator('.gm').screenshot({path:`${OUT}/grid-expanded.png`});
+    await pg.click('.gh .ss >> nth=2'); await pg.waitForTimeout(200);
+    console.log('ski dialog:', await pg.evaluate(()=>document.getElementById('ssDlg').open));
+    await pg.click('#ssDlg button[value="close"]');
+    await pg.evaluate(()=>{document.getElementById('gmScroll').scrollLeft=99999;}); await pg.waitForTimeout(200);
+    await pg.locator('.gm').screenshot({path:`${OUT}/grid-end.png`});
+    await pg.click('#tabBar [data-tab="snowpack"]'); await pg.waitForTimeout(400);
+    console.log('tab snowpack view:', await pg.evaluate(()=>state.settings.view));
+  }
+  if(mode==='ski'){
+    const sc=await pg.evaluate(()=>state.fc.days.map(d=>{const r=skiScore(state.fc,d,'mid'); return d.date.slice(5)+' '+r.score.toFixed(1)+' '+r.tier.t+(r.est?' (est)':'')+' | '+r.summary;}));
+    console.log(sc.join('\n'));
+    await pg.click('#nd-1 .ss'); await pg.waitForTimeout(250);
+    console.log('dialog open:', await pg.evaluate(()=>document.getElementById('ssDlg').open), '| card stays open:', await pg.evaluate(()=>document.getElementById('nd-1').classList.contains('open')));
+    await pg.screenshot({path:`${OUT}/ski-breakdown.png`});
+    await pg.click('#ssDlg button[value="close"]');
+    await pg.evaluate(()=>window.scrollTo(0,0)); await pg.screenshot({path:`${OUT}/ski-7day.png`});
+    await pg.click('#viewSwitch button[data-view="extended"]'); await pg.waitForTimeout(300);
+    await pg.locator('.sp-card').screenshot({path:`${OUT}/ski-extended-fit.png`});
+    await pg.click('#spZoom button[data-zoom="zoom"]'); await pg.waitForTimeout(200);
+    await pg.locator('.sp-card').screenshot({path:`${OUT}/ski-extended-zoom.png`});
+    await pg.click('#spZoom button[data-zoom="fit"]');
+  }
+  if(mode==='near' || mode==='nosnotel'){
+    await pg.evaluate(()=>window.scrollTo(0,0)); await pg.screenshot({path:`${OUT}/near-top-${mode}.png`});
+    await pg.screenshot({path:`${OUT}/near-full-${mode}.png`,fullPage:true});
+    console.log('near summary:', (await pg.textContent('#nearSummary')).replace(/\s+/g,' ').trim());
+    console.log('open days:', await pg.evaluate(()=>[...document.querySelectorAll('.nd.open')].map(e=>e.id).join(',')));
+    console.log('day1:', (await pg.textContent('#nd-1 .nd-head')).replace(/\s+/g,' ').trim());
+    await pg.click('#nd-1 .nd-head'); await pg.waitForTimeout(300); await pg.click('#nd-1 .nd-head'); await pg.waitForTimeout(300);
+    await pg.locator('#nd-1').screenshot({path:`${OUT}/near-day1-${mode}.png`});
+    await pg.click('#blockSize button[data-hrs="3"]'); await pg.waitForTimeout(200);
+    await pg.locator('#nd-0').screenshot({path:`${OUT}/near-3h-${mode}.png`});
+    await pg.click('#blockSize button[data-hrs="6"]');
+    await pg.click('#zoneTabs button[data-zone="all"]'); await pg.waitForTimeout(200);
+    await pg.evaluate(()=>window.scrollTo(0,0)); await pg.screenshot({path:`${OUT}/near-compare-${mode}.png`});
+    await pg.locator('#nd-1').screenshot({path:`${OUT}/near-compare-day1-${mode}.png`});
+    await pg.click('#viewSwitch button[data-view="extended"]'); await pg.waitForTimeout(300);
+    console.log('zone tabs in extended:', await pg.evaluate(()=>document.querySelectorAll('#zoneTabs button').length), 'selected:', await pg.evaluate(()=>document.querySelector('#zoneTabs [aria-selected=true]')?.dataset.zone));
+    await pg.screenshot({path:`${OUT}/ext-top-${mode}.png`});
+    await pg.evaluate(()=>document.getElementById('days').scrollIntoView()); await pg.screenshot({path:`${OUT}/ext-days-${mode}.png`});
+  }
+  if(mode==='ok'){
+    await pg.screenshot({path:`${OUT}/shot-full.png`,fullPage:true});
+    await pg.click('#viewSwitch button[data-view="extended"]'); await pg.waitForTimeout(200);
+    await pg.click('#day-1 .day-row'); await pg.waitForTimeout(200);
+    const el=await pg.$('#day-1'); await el.scrollIntoViewIfNeeded(); await pg.screenshot({path:`${OUT}/shot-detail.png`});
+    await pg.click('#zoneTabs button[data-zone="summit"]'); await pg.waitForTimeout(200);
+    await pg.evaluate(()=>window.scrollTo(0,0)); await pg.screenshot({path:`${OUT}/shot-summit.png`});
+    const info=await pg.evaluate(()=>{ const fc=JSON.parse(localStorage.getItem('sf.cache.v1')); return {days:fc.days.length, sources:fc.sources, tiles:fc.zones, d:fc.days.map(d=>[d.date, +d.zones.mid.snow.toFixed(1), d.zones.mid.conf, d.zones.mid.tier, Math.round(d.snowLevelFt), Math.round(d.summitOpsGust)])}; });
+    console.log(JSON.stringify(info.sources)); console.log(JSON.stringify(info.tiles.mid)); console.log(info.d.map(x=>x.join(' ')).join('\n'));
+    console.log('cache bytes', (await pg.evaluate(()=>localStorage.getItem('sf.cache.v1').length)));
+  }
+  console.log('status:', await pg.textContent('#status'), '| updated:', await pg.textContent('#updated'));
+  console.log(reqs.join('\n')); console.log(logs.join('\n'));
+  await b.close(); srv.close();
+})();

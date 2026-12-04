@@ -1,0 +1,96 @@
+# CHANGELOG.md: Meadows Snow Forecast
+
+Newest first. Each entry: what changed, why, and decisions made. Keep the "Next steps" list at the bottom current.
+
+---
+
+## 1.5.0 (2026-11-30): Grid view
+
+- **New Grid view, now the default**, modeled on the Snow-Forecast.com screen the owner sent (`docs/reference/forecast-grid-reference.png`) but with our own icons and colors and no Snow-Forecast branding.
+- The owner's answers to the plan's 5 questions: (1) new view, (2) scroll out to **30 days**, (3) elevations = **main lodge, top of Mt. Hood Express, top of Cascade Express**, (4) **°F only**, (5) default bottom tab bar.
+- **Zones changed app-wide** to 5,366 ft (main lodge), 6,540 ft (top of Mt. Hood Express, 1,993 m), 7,300 ft (top of Cascade Express). Previously 4,950 / 6,200 / 7,300. Sources: Wikipedia (lodge 5,366 ft, Cascade top 7,305 ft) and skiresort.info (Mt. Hood Express top station 1,993 m). `MID_FT` (ensemble elevation) moved to 6,540.
+- Elevation precip grid (3 rows x 30 days, pink snow / blue rain bars, white box synced to the matrix).
+- Matrix: AM / PM / night columns for days 1-16, daily trend columns 17-30; per-day 3-hr expand; Ski Score in each day header; rows icon, wind badge with direction, New snow, **Cumulative base** (hour-by-hour projection), **Confidence %** (per column lead time), Rain, Max °F, Feels °F, Humid %, Freeze ft.
+- Navigation: pills `Grid` | `7-Day` | `Outlook`; fixed bottom tab bar Forecast / Snowpack / Alerts / Settings. App opens on Grid once after the update.
+- Data: deterministic call adds `relative_humidity_2m` and `wind_direction_10m`; hourly store extended from 7 to 16 days (`NEAR_STORE_DAYS`); saved forecast ~190 KB.
+- Ski Score now uses hourly data for days 1-16 (was 1-7).
+- New file `app/grid.js` (added to the service worker shell).
+- Tests: new `grid` mode; mocks add humidity and wind direction; all modes pass.
+
+## 1.4.0 (2026-11-29): Ski Score
+
+- New 0-10 **Ski Score** for every day and zone: fresh night + morning snow, 3-day storm cycle, daytime temp, powder quality, freezing level vs zone, rain, summit gusts during lift hours, daytime cloud cover with a bluebird-after-a-dump bonus. Formula and thresholds in `ARCHITECTURE.md` section 9b.
+- Tiers: 9.0+ Epic Powder, 7.5-8.9 Great, 5.0-7.4 Fair, under 5 Rough (Hold Risk when summit gusts reach the hold threshold).
+- Shown on 7-Day Detail cards, Extended daily rows, the snowpack chart callout, and as "Best ski days" dots on the chart (top 5 days at 7.5+). Tap any badge for a breakdown sheet.
+- Decision: wind is always scored at the summit (upper-lift holds); snow and temps use the selected zone. Days 8-35 are estimated from daily totals with neutral sky.
+- Decision: the Grid view is still unbuilt (5 questions open), so the Ski Score went into the existing views now; the Grid plan now includes a Ski Score badge in each day header.
+- Data: deterministic call adds `cloud_cover`; `fc.near.zones[z].cloud`.
+- Tests: new `ski` mode; mock adds cloud cover. All modes pass.
+
+## 1.3.0 (2026-11-29): 7-Day Detail view, two-view layout
+
+- **New default view, 7-Day Detail**, for on-mountain and weekend prep. View switcher is now `7-Day Detail` | `Extended Outlook`.
+- Summary strip: Last 24 hrs observed (SNOTEL hourly depth change, model fallback), Next 24 / 72 hrs, 7-day total, base depth now, freezing level now (plus NWS snow level).
+- Day cards for days 1-7 with mini bars per time block, "by first chair" snow chip (6 PM to 9 AM), quality, wind and rain chips. Tap to expand with an animated open; today, tomorrow and weekend days start open.
+- Time blocks: 6-hr (Overnight, Morning, Afternoon, Evening) or 3-hr, each with snow, precip type (Snow/Mix/Rain), quality tag, temperature and wind chill, sustained wind and gusts, summit lift-hold warning, and snow level relative to the zone.
+- **All 3 compare** tab (7-Day Detail only) shows Base/Mid/Summit side by side in the summary, cards and blocks.
+- **Extended Outlook** = the snowpack chart (unchanged) + confidence drop-off sentence + the 35-day daily list. Retired: the old headline tiles (moved to the 7-day strip) and the separate 35-day bar chart (duplicated the snowpack chart).
+- Data: deterministic call now adds `wind_speed_10m` and `past_days=1`; new `fc.near` hourly store (48 h back through day 7, per-model snow/swe/precip plus median temp, freezing level, sustained wind, gust); new SNOTEL hourly call.
+- Sustained wind model: max(10 m wind, free-air wind x 0.9 summit / 0.75 mid).
+- Snow quality names unified across both views: Blower Powder (14:1+), Powder (10.5+), Dense Powder (8+), Heavy / Cascade Concrete; plus block tags Mixed / Wet, Rain / Wet, Soft / Slushy, Firm / Icy, Packed Powder, Firm / Groomed. (Day-level thresholds changed from 14/11.5/9/7.5.)
+- Settings gain `compare` and `blockHrs`; saved `daily`/`snowpack` view names migrate to `near`/`extended`.
+- Tests: new `near` mode; mocks add `wind_speed_10m`, `past_days` and SNOTEL hourly. All 8 modes pass. Saved forecast is now ~130 KB.
+
+## 1.2.1 (2026-11-29): Moved to local project folder
+
+- Project moved out of chat into this folder, which is now the single source of truth.
+- New layout: deployable files in `app/`, offline test harness in `tests/`, reference screenshots in `docs/screenshots/`.
+- Added `PROJECT_SPEC.md`, `ARCHITECTURE.md`, `CHANGELOG.md`, `CLAUDE.md` (plus `AGENTS.md` and `.cursorrules` mirrors), `README.md`.
+- Added `deploy/github-pages-workflow.yml` so GitHub Pages deploys `app/`. It must be copied to `.github/workflows/pages.yml` (remote tools can't write `.github/` on this PC) and Pages source set to "GitHub Actions".
+- `tests/run.js` made portable (relative paths, `require('playwright')`).
+- No app code changes; `APP_VERSION` stays 1.2.0.
+- Workflow decision (owner): disk first, chat second. Docs must be updated after every meaningful change.
+
+## 1.2.0 (2026-11-29): Truncated snowpack chart axis
+
+- Snowpack chart Y-axis now starts just below the lowest base so the existing pack takes about 20% of plot height and new snow about 80%.
+- Minimum 12" headroom above base; zero-based axis when base is small.
+- Truncation cues: zigzag across bars, slash break on the left axis with the true floor value, note above the chart.
+- Bars split into three segments: base (today's pack), added since today (settled new snow), day's new snow. Decision: needed so earlier storms don't grow back into a tall base block. The owner confirmed on 2026-11-30: keep three segments.
+- Callout shows base with "(+X")" added since today; all values true depths.
+
+## 1.1.0 (2026-11-29): Snowpack & outlook view
+
+- View switcher (Daily forecast / Snowpack & outlook) in the sticky nav.
+- Starting depth: manual entry (3 days) > SNOTEL Mt Hood Test Site #651 via USDA AWDB REST > Open-Meteo `snow_depth` > 0. Zone scaling 12% per 1,000 ft.
+- Daily projection with settling (new snow 80%, pack 0.5%/day), degree-day melt (0.05"/°F-day, density 0.35), rain loss (1.5" per inch).
+- Stacked bar chart for all 35 days, smooth confidence line on right axis, tier strip, legend, All (scrub) and Zoom (scroll + tap) modes, callout with date/base/new/total/confidence.
+- Tiles: peak depth, day 35, in 7 days, total new snow.
+- Ensemble days now carry zone mean temp and rain so the projection reaches day 35.
+- Fixed: dialog `returnValue` reuse bug that re-saved settings after "clear".
+
+## 1.0.0 (2026-11-29): First build
+
+- Plan approved by the owner with these decisions: host on GitHub Pages; forecast to 35 days with a confidence score on every day; Mt. Hood Meadows only for now.
+- Data: Open-Meteo deterministic (ECMWF 9 km, GFS+HRRR, GEM, ICON) at 3 elevations; ECMWF 51-member and GFS 31-member ensembles; GFS pressure-level wind; NWS gridpoint, alerts, AFD.
+- Zone snow math from temperature-based phase and snow-to-water ratio; quality labels.
+- Confidence = lead-time prior x model/ensemble agreement; tiers High/Medium/Low/Trend.
+- Daily view: headline tiles, 35-day snow + confidence chart with drop-off markers, day list with tier dividers, day detail with 6-hour blocks, per-model numbers, ensemble odds, NWS comparison.
+- Wind: summit gust from 10 m gust and free-air wind x 1.3; lift-hold flag from 8 AM-4 PM summit gust (35/50 mph defaults).
+- PWA: manifest, icons, service worker, localStorage cache, install hint, offline banner.
+- Dropped sources: NWAC (API restricted), Synoptic/MesoWest (token required).
+
+---
+
+## Next steps / open items
+
+- [ ] Check the Grid's period numbers against Snow-Forecast.com for a week or two, then decide whether to cancel that subscription.
+- [ ] Owner to adjust the bottom tab bar if the default doesn't fit how they use the app.
+- [ ] Tune Ski Score weights after a few real ski days (compare scores with how the days actually skied).
+- [ ] **First live test on iPhone.** Nothing has been run against the live APIs yet (built in a sandbox with mocked responses).
+- [ ] **Check SNOTEL loads in the browser.** If the snowpack card says "Weather model estimate" or Last 24 hrs says "Model estimate", AWDB is blocking CORS (or rejecting the hourly date format). Options: keep manual entry, or add a free proxy (e.g. a Cloudflare Worker).
+- [ ] Check the 7-day sustained wind and wind chill against the Meadows lift-status history on a windy day; tune `SUST_FACTOR` if needed.
+- [ ] Deploy: create GitHub repo, push this folder, copy `deploy/github-pages-workflow.yml` to `.github/workflows/pages.yml`, set Pages source to GitHub Actions.
+- [ ] Compare a few storms against Meadows' reported totals; add an orographic multiplier if forecasts run low.
+- [ ] Optional: more resorts via the `RESORT` config plus a picker.
+- [ ] Optional: show the last 7 days of observed SNOTEL depth left of "Now" on the snowpack chart.

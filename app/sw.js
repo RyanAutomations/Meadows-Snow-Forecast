@@ -1,0 +1,45 @@
+/* Service worker: app shell cache-first, forecast data network-first with offline fallback. */
+const VERSION = 'v1.5.0';
+const SHELL_CACHE = 'sf-shell-' + VERSION;
+const DATA_CACHE = 'sf-data-v1';
+const SHELL = ['./', './index.html', './styles.css', './app.js', './grid.js', './manifest.webmanifest',
+  './icons/icon-180.png', './icons/icon-192.png', './icons/icon-512.png'];
+const DATA_HOSTS = ['api.open-meteo.com', 'ensemble-api.open-meteo.com', 'api.weather.gov', 'wcc.sc.egov.usda.gov'];
+
+self.addEventListener('install', (e) => {
+  e.waitUntil(caches.open(SHELL_CACHE).then((c) => c.addAll(SHELL)).then(() => self.skipWaiting()));
+});
+self.addEventListener('activate', (e) => {
+  e.waitUntil(caches.keys().then((keys) => Promise.all(
+    keys.filter((k) => k.startsWith('sf-shell-') && k !== SHELL_CACHE).map((k) => caches.delete(k))
+  )).then(() => self.clients.claim()));
+});
+self.addEventListener('fetch', (e) => {
+  const req = e.request;
+  if (req.method !== 'GET') return;
+  const url = new URL(req.url);
+  if (DATA_HOSTS.includes(url.hostname)) {
+    e.respondWith((async () => {
+      const cache = await caches.open(DATA_CACHE);
+      try {
+        const res = await fetch(req);
+        if (res.ok) cache.put(req, res.clone());
+        return res;
+      } catch (err) {
+        const hit = await cache.match(req, { ignoreSearch: false });
+        if (hit) return hit;
+        throw err;
+      }
+    })());
+    return;
+  }
+  if (url.origin === self.location.origin) {
+    // Stale-while-revalidate for the app shell
+    e.respondWith((async () => {
+      const cache = await caches.open(SHELL_CACHE);
+      const hit = await cache.match(req, { ignoreSearch: true });
+      const net = fetch(req).then((res) => { if (res.ok) cache.put(req, res.clone()); return res; }).catch(() => null);
+      return hit || (await net) || (await cache.match('./index.html'));
+    })());
+  }
+});
