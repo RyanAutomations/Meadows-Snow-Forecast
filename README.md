@@ -36,6 +36,10 @@ node tests/run.js sp
 ```
 Other modes and details: `ARCHITECTURE.md` section 15. Screenshots land in `tests/output/`.
 
+## Forecast accuracy audit
+
+A GitHub Action (`.github/workflows/audit.yml`) runs every morning. It saves the day's forecast, pulls measured snow from SNOTEL, scores past forecasts, and writes `app/data/audit.json`, which the app shows in the "Forecast accuracy" card. To run it by hand: `node audit/audit.mjs` (Node 22). Tests: `node tests/audit.test.mjs`. Details in `ARCHITECTURE.md` section 18.
+
 ## Data credits
 
 Open-Meteo.com (CC BY 4.0), NOAA National Weather Service, USDA NRCS SNOTEL.

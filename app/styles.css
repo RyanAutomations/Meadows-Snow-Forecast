@@ -498,3 +498,26 @@ dialog.sheet { margin: auto auto 0; width: min(100vw, 448px); border-radius: 18p
 .pitch-body h3 { font-size: 13px; text-transform: uppercase; letter-spacing: 0.6px; color: var(--snow); margin: 14px 0 4px; }
 .pitch-body p { font-size: 14px; line-height: 1.5; color: #c3cfe2; margin: 0 0 6px; }
 .pitch-close { font-weight: 700; color: var(--text) !important; margin-top: 14px !important; }
+
+/* Forecast accuracy */
+.acc summary > div { display: flex; flex-direction: column; gap: 2px; }
+.acc-body h3 { font-size: 12px; text-transform: uppercase; letter-spacing: 0.5px; color: var(--snow); margin: 16px 0 6px; }
+.acc-lead { font-size: 14px; color: #c3cfe2; line-height: 1.45; margin: 8px 0 10px; }
+.acc-tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin-bottom: 6px; }
+.acc-tile { background: var(--card2); border-radius: 10px; padding: 8px; }
+.acc-tile .lbl { font-size: 10.5px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.acc-val { font-size: 26px; font-weight: 800; line-height: 1.1; margin-top: 3px; font-variant-numeric: tabular-nums; }
+.acc-val span { font-size: 12px; color: var(--muted); font-weight: 600; }
+.acc-sub { font-size: 11px; color: var(--muted); }
+.acc-tiles.storm .acc-val { font-size: 21px; }
+.acc-high { color: #4ade80; } .acc-med { color: #a3e635; } .acc-low { color: #fbbf24; } .acc-trend { color: #f87171; }
+.acc-note { margin: 2px 2px 8px; }
+.acc-season { font-size: 13px; color: #c3cfe2; margin: 8px 0 0; }
+.acc-season b { color: var(--text); }
+.acc-table { width: 100%; border-collapse: collapse; font-size: 12px; font-variant-numeric: tabular-nums; }
+.acc-table th { text-align: right; color: var(--muted); font-weight: 600; font-size: 10.5px; padding: 4px 3px; border-bottom: 1px solid var(--line); }
+.acc-table td { text-align: right; padding: 5px 3px; border-bottom: 1px solid #1f2a42; color: #d4dbe8; }
+.acc-table th:first-child, .acc-table td:first-child { text-align: left; }
+.acc-table td.acc-high, .acc-table td.acc-med, .acc-table td.acc-low, .acc-table td.acc-trend { font-weight: 800; }
+.acc-cal { font-size: 13px; color: #d4dbe8; margin: 0; }
+.acc-method { line-height: 1.45; margin: 4px 0; color: #c3cfe2; }

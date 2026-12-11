@@ -1,8 +1,8 @@
 /* Service worker: app shell cache-first, forecast data network-first with offline fallback. */
-const VERSION = 'v1.6.3';
+const VERSION = 'v1.7.0';
 const SHELL_CACHE = 'sf-shell-' + VERSION;
 const DATA_CACHE = 'sf-data-v1';
-const SHELL = ['./', './index.html', './styles.css', './app.js', './grid.js', './manifest.webmanifest',
+const SHELL = ['./', './index.html', './styles.css', './app.js', './grid.js', './accuracy.js', './manifest.webmanifest',
   './icons/icon-180.png', './icons/icon-192.png', './icons/icon-512.png'];
 const DATA_HOSTS = ['api.open-meteo.com', 'ensemble-api.open-meteo.com', 'api.weather.gov', 'wcc.sc.egov.usda.gov'];
 

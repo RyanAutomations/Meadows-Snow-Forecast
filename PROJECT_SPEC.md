@@ -226,6 +226,17 @@ Default zone; wind caution threshold (35 mph); lift-hold threshold (50 mph); cle
 
 Plain, direct language. No em dashes. Avoid hype words. Numbers over adjectives.
 
+## 19. Forecast accuracy
+
+The app audits its own snow forecasts against measured snow and shows the result.
+
+- **What is graded:** daily new snow (inches) for the Base zone only, 1 to 15 days ahead. Snow only; no wind or temperature.
+- **Measured snow:** daily depth gain at USDA SNOTEL 651 (5,380 ft), the closest station to the Base zone.
+- **Forecasts graded:** the app's own forecast, saved once a day by a scheduled job. Before saved forecasts exist, archived runs of the same 4 models stand in.
+- **Score:** 0-100 per forecast (40% snow vs. no snow at 1", 30% inside range ±1", 30% amount). Ratings shown for days 1-3, 4-7, 8-15, for storm days only, by days ahead, and by confidence tier.
+- **UI:** collapsible "Forecast accuracy" card on every view. Collapsed line: "Days 1-3: X/100 · N days scored". Expanded: rating tiles, season totals, by-days-ahead table, confidence check, last 14 days, method and limits. Hidden when no audit data loads.
+- **Honesty rule:** the card states the limits (one station, depth gain undercounts snowfall, early history rebuilt from models). No accuracy claims elsewhere in the app.
+
 ## 16. Out of scope (for now)
 
 Accounts, push notifications, paid data, server components, avalanche forecasts, lift status scraping, non-US resorts.
@@ -240,6 +251,7 @@ Accounts, push notifications, paid data, server components, avalanche forecasts,
 - Snowpack chart: base slice about 15-25% of height when base is large, break marks visible, tooltip values true.
 - Works offline from the saved copy.
 - No API keys anywhere in the code.
+- Forecast accuracy card shows ratings from `data/audit.json` and hides cleanly when it's missing.
 
 ## 18. Ski Score
 

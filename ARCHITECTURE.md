@@ -20,15 +20,22 @@ Meadows Snow Forecast/
 │   ├── styles.css          All styling (dark theme, mobile-first)
 │   ├── app.js              Fetching, snow math, confidence, 7-day blocks, Ski Score, snowpack projection, rendering
 │   ├── grid.js             Grid view (loaded after app.js, uses its globals)
+│   ├── accuracy.js         Forecast accuracy card (reads data/audit.json)
+│   ├── data/audit.json     Audit report, written daily by the audit job
 │   ├── sw.js               Service worker (offline cache)
 │   ├── manifest.webmanifest
 │   ├── .nojekyll           Tells GitHub Pages not to run Jekyll
 │   └── icons/              icon-180 (apple-touch), 192, 512, maskable-512
+├── audit/
+│   ├── audit.mjs           Forecast auditor (Node 22, no dependencies)
+│   └── data/               actuals.json, reconstructed.json, forecasts/<date>.json snapshots
 ├── tests/
 │   ├── run.js              Playwright harness: serves app/, mocks all APIs, iPhone viewport
-│   └── mock.js             Mock API responses shaped like the real ones
+│   ├── mock.js             Mock API responses shaped like the real ones
+│   └── audit.test.mjs      Unit tests for the auditor
 ├── docs/screenshots/       Reference screenshots (from mock data)
-├── deploy/github-pages-workflow.yml   Pages deploy workflow template (copy to .github/workflows/pages.yml)
+├── .github/workflows/      pages.yml (deploy), audit.yml (daily audit)
+├── deploy/                 Copies of both workflows (github-pages-workflow.yml, audit-workflow.yml)
 └── .gitignore
 ```
 
@@ -380,12 +387,33 @@ node tests/run.js badmodel   # ECMWF model id rejected -> fallback chain
 node tests/run.js nosnotel   # SNOTEL blocked -> model depth and model last-24h fallbacks (also runs the near checks)
 node tests/run.js fail       # all network down, no cache
 node tests/run.js offline2   # loads once, then offline with saved copy
+node tests/run.js accuracy   # Forecast accuracy card from app/data/audit.json
+node tests/audit.test.mjs    # auditor unit tests (no network)
 ```
 Screenshots go to `tests/output/` (not committed). The mocks are shaped from API docs; the live APIs have not been called from the build environment yet.
 
 ## 16. Deployment
 
 GitHub Pages via a GitHub Actions workflow: on push to `main`, upload `app/` as the Pages artifact and deploy. The workflow lives in `deploy/github-pages-workflow.yml` and must be copied to `.github/workflows/pages.yml` in the repo (Claude's remote file tools can't write `.github/` on the owner's PC, so the copy is a manual step or done by a local tool). In the repo, set Settings > Pages > Source = **GitHub Actions**. Site URL: `https://<user>.github.io/<repo>/`. All paths in the app are relative, so any repo name works.
+
+## 18. Forecast auditor
+
+Files: `audit/audit.mjs`, `.github/workflows/audit.yml`, `app/accuracy.js`, output `app/data/audit.json`.
+
+**Schedule.** Cron `17 15 * * *` (7:17 AM PST), on manual dispatch, and on pushes that change the auditor or its workflow. Steps: `node tests/audit.test.mjs && node audit/audit.mjs`, then the bot commits `audit/data` and `app/data`. `pages.yml` has a `workflow_run` trigger on "Forecast audit" so the new report deploys.
+
+**Actuals** (`audit/data/actuals.json`). SNOTEL 651 hourly SNWD and PREC, fetched in 31-day chunks from `seasonStart` (2026-11-01). Depth is median-of-3 smoothed. New snow for day D = peak depth during D (through next midnight) minus D-1's last value, floored at 0. A gain of 2" or less with under 0.03" precip is set to 0 (noise). Days with under 12 hourly readings are skipped.
+
+**Forecasts.**
+- App snapshots: `buildForecast` from `app.js` (no NWS input), days 0-15, Base `{snow, lo, hi, conf}` plus Mid/Summit snow, saved to `audit/data/forecasts/<YYYY-MM-DD>.json`. Never overwritten.
+- Rebuilt history (`audit/data/reconstructed.json`): Previous Runs API (`previous-runs-api.open-meteo.com`), variables `<var>_previous_dayK`, K = 1-7, per model at 1,636 m, run through the app's `snowHour`. Daily sums need 20+ hours. Median across models = forecast, min/max = range, confidence from `confidenceScore(K + 0.5, agreement)`.
+- For the same (date, lead), an app snapshot replaces the rebuilt value.
+
+**Scoring** (`CFG` in audit.mjs). Per pair: hit = (f ≥ 1) == (a ≥ 1); inRange = a within [lo − 1, hi + 1]; amount = max(0, 1 − |f − a| / max(4, a)). Score = 100 × (0.4 hit + 0.3 inRange + 0.3 amount). Report groups: headline (1-3, 4-7, 8-15), stormHeadline (same, only pairs with f or a ≥ 1"), buckets 1, 2, 3, 4-5, 6-7, 8-10, 11-15, calibration by confidence tier, season totals at lead 1, last 21 days. Each group has n, rating, hitRate, inRange, amountScore, mae, bias, fromApp.
+
+**Exports for Node.** `app.js` exports `buildForecast, snowHour, confidenceScore, tierOf, RESORT, SNOTEL, DET_MODELS, fetchJSON, fetchDeterministic, fetchEnsemble, upperURL, omParams, localKey, toF, toIn, quantile, median, isNum, clamp`. The auditor sets a minimal `globalThis` so app.js loads without a DOM.
+
+**Known limits.** One station; depth gain undercounts new snowfall; Base zone only; rebuilt history has no ensemble input.
 
 ## 17. Known risks and unverified items
 

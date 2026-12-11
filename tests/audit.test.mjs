@@ -50,6 +50,7 @@ test('app snapshots override reconstructed history; future and pre-season dates 
   assert.equal(rep.headline.d1to3.fromApp, 1);
   assert.equal(rep.recent[0].f1, 4);
   assert.ok(rep.headline.d1to3.rating > 0 && rep.headline.d1to3.rating <= 100);
+  assert.equal(rep.stormHeadline.d1to3.n, 2);   // both pairs are 1"+ days
 });
 test('perfect forecasts rate 100', () => {
   const recon = {}, act = {};

@@ -235,6 +235,11 @@ export function buildReport(pairs, actuals, today, meta = {}) {
   const headline = {
     d1to3: summarize(inLeads(1, 3)), d4to7: summarize(inLeads(4, 7)), d8to15: summarize(inLeads(8, 15)),
   };
+  // Storm days only: forecast or measured 1"+. Dry days are easy to get right and would inflate the rating.
+  const storm = (ps) => ps.filter((p) => p.f >= CFG.snowDay || p.a >= CFG.snowDay);
+  const stormHeadline = {
+    d1to3: summarize(storm(inLeads(1, 3))), d4to7: summarize(storm(inLeads(4, 7))), d8to15: summarize(storm(inLeads(8, 15))),
+  };
   // confidence calibration: are High-confidence calls actually better?
   const byTier = {};
   for (const p of pairs) {
@@ -258,7 +263,7 @@ export function buildReport(pairs, actuals, today, meta = {}) {
     station: { name: app.SNOTEL.name, triplet: app.SNOTEL.triplet, elevFt: app.SNOTEL.elevFt },
     method: { weights: CFG.weights, snowDay: CFG.snowDay, bigDay: CFG.bigDay, rangeSlack: CFG.rangeSlack },
     pairs: pairs.length, daysScored: new Set(pairs.map((p) => p.date)).size,
-    headline, buckets, calibration, season, recent, ...meta,
+    headline, stormHeadline, buckets, calibration, season, recent, ...meta,
   };
 }
 

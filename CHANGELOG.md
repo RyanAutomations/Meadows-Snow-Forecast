@@ -4,6 +4,19 @@ Newest first. Each entry: what changed, why, and decisions made. Keep the "Next 
 
 ---
 
+## 1.7.0 (2026-12-10): Forecast accuracy auditor
+
+- New **audit job** (`audit/audit.mjs`, run daily at 7:17 AM PST by `.github/workflows/audit.yml`). Snow only, Base zone (5,366 ft). Owner's request.
+  - Actuals: new snow per day from SNOTEL 651 hourly snow depth (5,380 ft). Gains of 2" or less with under 0.03" of precip are treated as sensor noise.
+  - Forecasts: each day the job runs the app's own `buildForecast` and saves days 0-15 to `audit/data/forecasts/<date>.json` (never overwritten). Before those existed, history is rebuilt from Open-Meteo's Previous Runs archive for the same 4 models (no ensembles), 1-7 days ahead.
+  - Score per forecast, 0-100: 40% snow vs. no snow right (1" cutoff), 30% measured amount inside the forecast range ±1", 30% amount closeness. Rated by lead time, confidence tier, and storm days only (1"+ forecast or measured).
+  - Output: `app/data/audit.json`, deployed with the app. The Pages workflow now also runs after each audit.
+- New collapsible **Forecast accuracy** card on every view (`app/accuracy.js`): ratings for days 1-3 / 4-7 / 8-15, storm-day ratings, season totals, table by days ahead, confidence check, last 14 days (measured vs. 1/3/7-day forecasts), method and limits. Hidden if `audit.json` can't load.
+- First result (Nov 1 to Dec 9, 39 days, 273 forecasts, mostly rebuilt from models): days 1-3 rated 86, days 4-7 rated 80. Forecasts ran high: 25" forecast the day before vs. 12" of measured depth gain. High-confidence forecasts scored 89, Medium and Low 73. No 1"+ storm days yet in a mostly dry early season, so storm ratings are still collecting.
+- Decision: SNOTEL depth gain undercounts new snow (settling, warm ground), so a positive bias is partly the yardstick. The card says so.
+- `app.js` now exports more helpers for Node (`fetchDeterministic`, `fetchEnsemble`, `omParams`, and others) so the audit reuses the app's math instead of copying it.
+- Tests: `tests/audit.test.mjs` (7 tests, run by the audit job before it writes anything) and UI mode `accuracy`.
+
 ## 1.6.3 (2026-12-03): About in the bottom bar
 
 - Bottom tab bar: **About** (info icon) replaces Alerts. It opens the About Meadows Snow card and scrolls it into view. NWS alerts still show as banners at the top of every view, and the forecaster notes card is unchanged. Owner's request.
@@ -117,6 +130,9 @@ Newest first. Each entry: what changed, why, and decisions made. Keep the "Next 
 
 ## Next steps / open items
 
+- [ ] Watch the storm-day ratings once real storms arrive; they matter more than the dry-day-heavy headline.
+- [ ] If the forecast keeps running high against SNOTEL, consider a second yardstick (Meadows' own snow report) before tuning the snow-to-water ratios.
+- [ ] Days 8-15 ratings start about Dec 18, once app snapshots are 8+ days old.
 - [ ] Check the Grid's period numbers against Snow-Forecast.com for a week or two, then decide whether to cancel that subscription.
 - [ ] Tune Ski Score weights after a few real ski days (compare scores with how the days actually skied).
 - [ ] Install on iPhone (Safari > Share > Add to Home Screen) and use it on the mountain.
