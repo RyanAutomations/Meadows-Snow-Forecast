@@ -1,0 +1,275 @@
+{
+ "2026-11-01": {
+  "newSnow": 0,
+  "depthStart": 10,
+  "depthPeak": 10,
+  "precip": 0,
+  "hours": 24
+ },
+ "2026-11-02": {
+  "newSnow": 0,
+  "depthStart": 10,
+  "depthPeak": 10,
+  "precip": 0,
+  "hours": 24
+ },
+ "2026-11-03": {
+  "newSnow": 0,
+  "depthStart": 9,
+  "depthPeak": 9,
+  "precip": 0.2,
+  "hours": 24
+ },
+ "2026-11-04": {
+  "newSnow": 0,
+  "depthStart": 8,
+  "depthPeak": 8,
+  "precip": 0,
+  "hours": 24
+ },
+ "2026-11-05": {
+  "newSnow": 0,
+  "depthStart": 8,
+  "depthPeak": 8,
+  "precip": 0.5,
+  "hours": 24
+ },
+ "2026-11-06": {
+  "newSnow": 0,
+  "depthStart": 7,
+  "depthPeak": 8,
+  "precip": 0,
+  "hours": 24
+ },
+ "2026-11-07": {
+  "newSnow": 0,
+  "depthStart": 6,
+  "depthPeak": 6,
+  "precip": 0,
+  "hours": 24
+ },
+ "2026-11-08": {
+  "newSnow": 0,
+  "depthStart": 5,
+  "depthPeak": 5,
+  "precip": 0.5,
+  "hours": 24
+ },
+ "2026-11-09": {
+  "newSnow": 0,
+  "depthStart": 5,
+  "depthPeak": 5,
+  "precip": 0.3,
+  "hours": 24
+ },
+ "2026-11-10": {
+  "newSnow": 0,
+  "depthStart": 4,
+  "depthPeak": 4,
+  "precip": 0.4,
+  "hours": 24
+ },
+ "2026-11-11": {
+  "newSnow": 0,
+  "depthStart": 2,
+  "depthPeak": 2,
+  "precip": 0,
+  "hours": 24
+ },
+ "2026-11-12": {
+  "newSnow": 0,
+  "depthStart": 2,
+  "depthPeak": 2,
+  "precip": 0,
+  "hours": 24
+ },
+ "2026-11-13": {
+  "newSnow": 0,
+  "depthStart": 2,
+  "depthPeak": 2,
+  "precip": 0.6,
+  "hours": 24
+ },
+ "2026-11-14": {
+  "newSnow": 0,
+  "depthStart": 2,
+  "depthPeak": 2,
+  "precip": 0.2,
+  "hours": 24
+ },
+ "2026-11-15": {
+  "newSnow": 0,
+  "depthStart": 2,
+  "depthPeak": 2,
+  "precip": 0.4,
+  "hours": 24
+ },
+ "2026-11-16": {
+  "newSnow": 1,
+  "depthStart": 2,
+  "depthPeak": 3,
+  "precip": 0.2,
+  "hours": 24
+ },
+ "2026-11-17": {
+  "newSnow": 1,
+  "depthStart": 2,
+  "depthPeak": 3,
+  "precip": 0.1,
+  "hours": 24
+ },
+ "2026-11-18": {
+  "newSnow": 2,
+  "depthStart": 3,
+  "depthPeak": 5,
+  "precip": 0.3,
+  "hours": 23
+ },
+ "2026-11-19": {
+  "newSnow": 0,
+  "depthStart": 5,
+  "depthPeak": 5,
+  "precip": 0.1,
+  "hours": 24
+ },
+ "2026-11-20": {
+  "newSnow": 0,
+  "depthStart": 5,
+  "depthPeak": 4,
+  "precip": 0,
+  "hours": 24
+ },
+ "2026-11-21": {
+  "newSnow": 0,
+  "depthStart": 4,
+  "depthPeak": 5,
+  "precip": 0,
+  "hours": 24
+ },
+ "2026-11-22": {
+  "newSnow": 2,
+  "depthStart": 4,
+  "depthPeak": 6,
+  "precip": 0.2,
+  "hours": 24
+ },
+ "2026-11-23": {
+  "newSnow": 1,
+  "depthStart": 4,
+  "depthPeak": 5,
+  "precip": 0.1,
+  "hours": 24
+ },
+ "2026-11-24": {
+  "newSnow": 0,
+  "depthStart": 5,
+  "depthPeak": 5,
+  "precip": 0.1,
+  "hours": 24
+ },
+ "2026-11-25": {
+  "newSnow": 0,
+  "depthStart": 5,
+  "depthPeak": 5,
+  "precip": 0.1,
+  "hours": 24
+ },
+ "2026-11-26": {
+  "newSnow": 0,
+  "depthStart": 4,
+  "depthPeak": 4,
+  "precip": 1.2,
+  "hours": 24
+ },
+ "2026-11-27": {
+  "newSnow": 1,
+  "depthStart": 2,
+  "depthPeak": 3,
+  "precip": 1.6,
+  "hours": 24
+ },
+ "2026-11-28": {
+  "newSnow": 0,
+  "depthStart": 3,
+  "depthPeak": 3,
+  "precip": 0.1,
+  "hours": 24
+ },
+ "2026-11-29": {
+  "newSnow": 0,
+  "depthStart": 2,
+  "depthPeak": 2,
+  "precip": 0.5,
+  "hours": 24
+ },
+ "2026-11-30": {
+  "newSnow": 0,
+  "depthStart": 2,
+  "depthPeak": 2,
+  "precip": 0.8,
+  "hours": 24
+ },
+ "2026-12-01": {
+  "newSnow": 2,
+  "depthStart": 2,
+  "depthPeak": 4,
+  "precip": 0.5,
+  "hours": 24
+ },
+ "2026-12-02": {
+  "newSnow": 0,
+  "depthStart": 4,
+  "depthPeak": 4,
+  "precip": 0.1,
+  "hours": 24
+ },
+ "2026-12-03": {
+  "newSnow": 1,
+  "depthStart": 4,
+  "depthPeak": 5,
+  "precip": 0.2,
+  "hours": 24
+ },
+ "2026-12-04": {
+  "newSnow": 1,
+  "depthStart": 5,
+  "depthPeak": 6,
+  "precip": 0.1,
+  "hours": 24
+ },
+ "2026-12-05": {
+  "newSnow": 0,
+  "depthStart": 6,
+  "depthPeak": 6,
+  "precip": 0,
+  "hours": 24
+ },
+ "2026-12-06": {
+  "newSnow": 0,
+  "depthStart": 5,
+  "depthPeak": 6,
+  "precip": 0,
+  "hours": 24
+ },
+ "2026-12-07": {
+  "newSnow": 0,
+  "depthStart": 5,
+  "depthPeak": 6,
+  "precip": 0,
+  "hours": 24
+ },
+ "2026-12-08": {
+  "newSnow": 0,
+  "depthStart": 6,
+  "depthPeak": 6,
+  "precip": 1.5,
+  "hours": 24
+ },
+ "2026-12-09": {
+  "newSnow": 0,
+  "depthStart": 4,
+  "depthPeak": 4,
+  "precip": 1,
+  "hours": 24
+ }
+}

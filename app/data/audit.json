@@ -1,0 +1,352 @@
+{
+ "generated": "2026-12-11T02:48:11.673Z",
+ "today": "2026-12-10",
+ "seasonStart": "2026-11-01",
+ "zone": "base",
+ "zoneElevFt": 5366,
+ "station": {
+  "name": "Mt Hood Test Site",
+  "triplet": "651:OR:SNTL",
+  "elevFt": 5380
+ },
+ "method": {
+  "weights": {
+   "hit": 0.4,
+   "range": 0.3,
+   "amount": 0.3
+  },
+  "snowDay": 1,
+  "bigDay": 6,
+  "rangeSlack": 1
+ },
+ "pairs": 273,
+ "daysScored": 39,
+ "headline": {
+  "d1to3": {
+   "n": 117,
+   "rating": 86,
+   "hitRate": 79,
+   "inRange": 95,
+   "amountScore": 86,
+   "mae": 0.56,
+   "bias": 0.3,
+   "bigDays": 0,
+   "bigCaught": 0,
+   "fromApp": 0,
+   "fromModels": 117
+  },
+  "d4to7": {
+   "n": 156,
+   "rating": 80,
+   "hitRate": 69,
+   "inRange": 93,
+   "amountScore": 84,
+   "mae": 0.7,
+   "bias": 0.38,
+   "bigDays": 0,
+   "bigCaught": 0,
+   "fromApp": 0,
+   "fromModels": 156
+  },
+  "d8to15": null
+ },
+ "buckets": [
+  {
+   "leads": "1",
+   "n": 39,
+   "rating": 86,
+   "hitRate": 79,
+   "inRange": 95,
+   "amountScore": 85,
+   "mae": 0.62,
+   "bias": 0.33,
+   "bigDays": 0,
+   "bigCaught": 0,
+   "fromApp": 0,
+   "fromModels": 39
+  },
+  {
+   "leads": "2",
+   "n": 39,
+   "rating": 85,
+   "hitRate": 79,
+   "inRange": 92,
+   "amountScore": 86,
+   "mae": 0.57,
+   "bias": 0.31,
+   "bigDays": 0,
+   "bigCaught": 0,
+   "fromApp": 0,
+   "fromModels": 39
+  },
+  {
+   "leads": "3",
+   "n": 39,
+   "rating": 86,
+   "hitRate": 77,
+   "inRange": 97,
+   "amountScore": 88,
+   "mae": 0.49,
+   "bias": 0.26,
+   "bigDays": 0,
+   "bigCaught": 0,
+   "fromApp": 0,
+   "fromModels": 39
+  },
+  {
+   "leads": "4-5",
+   "n": 78,
+   "rating": 80,
+   "hitRate": 68,
+   "inRange": 94,
+   "amountScore": 83,
+   "mae": 0.73,
+   "bias": 0.42,
+   "bigDays": 0,
+   "bigCaught": 0,
+   "fromApp": 0,
+   "fromModels": 78
+  },
+  {
+   "leads": "6-7",
+   "n": 78,
+   "rating": 81,
+   "hitRate": 69,
+   "inRange": 92,
+   "amountScore": 84,
+   "mae": 0.67,
+   "bias": 0.35,
+   "bigDays": 0,
+   "bigCaught": 0,
+   "fromApp": 0,
+   "fromModels": 78
+  },
+  {
+   "leads": "8-10",
+   "n": 0
+  },
+  {
+   "leads": "11-15",
+   "n": 0
+  }
+ ],
+ "calibration": {
+  "High": {
+   "n": 168,
+   "rating": 89,
+   "hitRate": 82,
+   "inRange": 95,
+   "amountScore": 90,
+   "mae": 0.41,
+   "bias": 0.15,
+   "bigDays": 0,
+   "bigCaught": 0,
+   "fromApp": 0,
+   "fromModels": 168
+  },
+  "Medium": {
+   "n": 84,
+   "rating": 73,
+   "hitRate": 57,
+   "inRange": 90,
+   "amountScore": 78,
+   "mae": 0.88,
+   "bias": 0.52,
+   "bigDays": 0,
+   "bigCaught": 0,
+   "fromApp": 0,
+   "fromModels": 84
+  },
+  "Low": {
+   "n": 21,
+   "rating": 73,
+   "hitRate": 62,
+   "inRange": 95,
+   "amountScore": 65,
+   "mae": 1.5,
+   "bias": 1.24,
+   "bigDays": 0,
+   "bigCaught": 0,
+   "fromApp": 0,
+   "fromModels": 21
+  }
+ },
+ "season": {
+  "days": 39,
+  "forecastIn": 25,
+  "actualIn": 12
+ },
+ "recent": [
+  {
+   "date": "2026-12-09",
+   "actual": 0,
+   "depth": 4,
+   "f1": 0.1,
+   "f3": 0.11,
+   "f7": 0.62
+  },
+  {
+   "date": "2026-12-08",
+   "actual": 0,
+   "depth": 6,
+   "f1": 2.2,
+   "f3": 0.6,
+   "f7": 0.16
+  },
+  {
+   "date": "2026-12-07",
+   "actual": 0,
+   "depth": 6,
+   "f1": 0,
+   "f3": 0.12,
+   "f7": 0.63
+  },
+  {
+   "date": "2026-12-06",
+   "actual": 0,
+   "depth": 6,
+   "f1": 0,
+   "f3": 0,
+   "f7": 0.22
+  },
+  {
+   "date": "2026-12-05",
+   "actual": 0,
+   "depth": 6,
+   "f1": 0,
+   "f3": 0,
+   "f7": 0.22
+  },
+  {
+   "date": "2026-12-04",
+   "actual": 1,
+   "depth": 6,
+   "f1": 0.02,
+   "f3": 0.12,
+   "f7": 0.13
+  },
+  {
+   "date": "2026-12-03",
+   "actual": 1,
+   "depth": 5,
+   "f1": 3.23,
+   "f3": 2.83,
+   "f7": 0.43
+  },
+  {
+   "date": "2026-12-02",
+   "actual": 0,
+   "depth": 4,
+   "f1": 0,
+   "f3": 0,
+   "f7": 0
+  },
+  {
+   "date": "2026-12-01",
+   "actual": 2,
+   "depth": 4,
+   "f1": 1.17,
+   "f3": 1.41,
+   "f7": 0.07
+  },
+  {
+   "date": "2026-11-30",
+   "actual": 0,
+   "depth": 2,
+   "f1": 3.89,
+   "f3": 3.17,
+   "f7": 0.69
+  },
+  {
+   "date": "2026-11-29",
+   "actual": 0,
+   "depth": 2,
+   "f1": 0.98,
+   "f3": 1.68,
+   "f7": 0.41
+  },
+  {
+   "date": "2026-11-28",
+   "actual": 0,
+   "depth": 3,
+   "f1": 0.01,
+   "f3": 0.02,
+   "f7": 0.02
+  },
+  {
+   "date": "2026-11-27",
+   "actual": 1,
+   "depth": 3,
+   "f1": 3.25,
+   "f3": 1.34,
+   "f7": 1.38
+  },
+  {
+   "date": "2026-11-26",
+   "actual": 0,
+   "depth": 4,
+   "f1": 0.36,
+   "f3": 0.6,
+   "f7": 0.57
+  },
+  {
+   "date": "2026-11-25",
+   "actual": 0,
+   "depth": 5,
+   "f1": 0.05,
+   "f3": 0.04,
+   "f7": 1.58
+  },
+  {
+   "date": "2026-11-24",
+   "actual": 0,
+   "depth": 5,
+   "f1": 0.45,
+   "f3": 1.23,
+   "f7": 3.99
+  },
+  {
+   "date": "2026-11-23",
+   "actual": 1,
+   "depth": 5,
+   "f1": 0.12,
+   "f3": 0.95,
+   "f7": 1.9
+  },
+  {
+   "date": "2026-11-22",
+   "actual": 2,
+   "depth": 6,
+   "f1": 0.96,
+   "f3": 0.2,
+   "f7": 3.07
+  },
+  {
+   "date": "2026-11-21",
+   "actual": 0,
+   "depth": 5,
+   "f1": 1.28,
+   "f3": 1.11,
+   "f7": 1.72
+  },
+  {
+   "date": "2026-11-20",
+   "actual": 0,
+   "depth": 4,
+   "f1": 0,
+   "f3": 0,
+   "f7": 0
+  },
+  {
+   "date": "2026-11-19",
+   "actual": 0,
+   "depth": 5,
+   "f1": 0.35,
+   "f3": 0.65,
+   "f7": 1.01
+  }
+ ],
+ "snapshots": 1,
+ "firstSnapshot": "2026-12-10",
+ "notes": []
+}
