@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-11T02:48:11.673Z",
+ "generated": "2026-12-11T02:51:34.027Z",
  "today": "2026-12-10",
  "seasonStart": "2026-11-01",
  "zone": "base",
@@ -47,6 +47,35 @@
    "bigCaught": 0,
    "fromApp": 0,
    "fromModels": 156
+  },
+  "d8to15": null
+ },
+ "stormHeadline": {
+  "d1to3": {
+   "n": 37,
+   "rating": 58,
+   "hitRate": 32,
+   "inRange": 84,
+   "amountScore": 65,
+   "mae": 1.43,
+   "bias": 0.6,
+   "bigDays": 0,
+   "bigCaught": 0,
+   "fromApp": 0,
+   "fromModels": 37
+  },
+  "d4to7": {
+   "n": 59,
+   "rating": 50,
+   "hitRate": 17,
+   "inRange": 81,
+   "amountScore": 64,
+   "mae": 1.54,
+   "bias": 0.7,
+   "bigDays": 0,
+   "bigCaught": 0,
+   "fromApp": 0,
+   "fromModels": 59
   },
   "d8to15": null
  },
