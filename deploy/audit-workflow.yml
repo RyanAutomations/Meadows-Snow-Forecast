@@ -6,6 +6,10 @@ on:
   schedule:
     - cron: '17 15 * * *'   # 7:17 AM Pacific (standard time); 8:17 AM during daylight time
   workflow_dispatch:
+  push:
+    # re-run when the audit code changes (its own commits only touch audit/data and app/data)
+    branches: [main]
+    paths: ['audit/audit.mjs', '.github/workflows/audit.yml']
 
 permissions:
   contents: write
