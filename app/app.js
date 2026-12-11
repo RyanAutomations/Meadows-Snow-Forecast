@@ -1813,4 +1813,10 @@ function init() {
 if (typeof window !== 'undefined' && typeof document !== 'undefined') {
   document.addEventListener('DOMContentLoaded', init);
 }
-if (typeof module !== 'undefined') module.exports = { buildForecast, snowHour, confidenceScore, tierOf, RESORT };
+// Node exports: used by tests and by the daily forecast audit (audit/audit.mjs), so the audit runs the app's own math.
+if (typeof module !== 'undefined') {
+  module.exports = {
+    buildForecast, snowHour, confidenceScore, tierOf, RESORT, SNOTEL, DET_MODELS,
+    fetchJSON, fetchDeterministic, fetchEnsemble, upperURL, omParams, localKey, toF, toIn, quantile, median, isNum, clamp,
+  };
+}

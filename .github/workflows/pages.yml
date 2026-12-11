@@ -3,6 +3,10 @@ name: Deploy app to GitHub Pages
 on:
   push:
     branches: [main]
+  workflow_run:
+    # pushes made by the audit job don't trigger 'push', so redeploy when it finishes
+    workflows: ["Forecast audit"]
+    types: [completed]
   workflow_dispatch:
 
 permissions:
