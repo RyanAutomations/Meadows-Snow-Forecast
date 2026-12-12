@@ -1,6 +1,6 @@
 {
- "generated": "2026-12-11T02:51:34.027Z",
- "today": "2026-12-10",
+ "generated": "2026-12-12T07:42:50.295Z",
+ "today": "2026-12-11",
  "seasonStart": "2026-11-01",
  "zone": "base",
  "zoneElevFt": 5366,
@@ -19,136 +19,136 @@
   "bigDay": 6,
   "rangeSlack": 1
  },
- "pairs": 273,
- "daysScored": 39,
+ "pairs": 280,
+ "daysScored": 40,
  "headline": {
   "d1to3": {
-   "n": 117,
-   "rating": 86,
+   "n": 120,
+   "rating": 85,
    "hitRate": 79,
-   "inRange": 95,
+   "inRange": 93,
    "amountScore": 86,
-   "mae": 0.56,
-   "bias": 0.3,
-   "bigDays": 0,
-   "bigCaught": 0,
+   "mae": 0.65,
+   "bias": 0.19,
+   "bigDays": 3,
+   "bigCaught": 3,
    "fromApp": 0,
-   "fromModels": 117
+   "fromModels": 120
   },
   "d4to7": {
-   "n": 156,
-   "rating": 80,
+   "n": 160,
+   "rating": 81,
    "hitRate": 69,
    "inRange": 93,
-   "amountScore": 84,
-   "mae": 0.7,
-   "bias": 0.38,
-   "bigDays": 0,
-   "bigCaught": 0,
+   "amountScore": 83,
+   "mae": 0.8,
+   "bias": 0.27,
+   "bigDays": 4,
+   "bigCaught": 4,
    "fromApp": 0,
-   "fromModels": 156
+   "fromModels": 160
   },
   "d8to15": null
  },
  "stormHeadline": {
   "d1to3": {
-   "n": 37,
+   "n": 40,
    "rating": 58,
-   "hitRate": 32,
-   "inRange": 84,
+   "hitRate": 38,
+   "inRange": 80,
    "amountScore": 65,
-   "mae": 1.43,
-   "bias": 0.6,
-   "bigDays": 0,
-   "bigCaught": 0,
+   "mae": 1.62,
+   "bias": 0.25,
+   "bigDays": 3,
+   "bigCaught": 3,
    "fromApp": 0,
-   "fromModels": 37
+   "fromModels": 40
   },
   "d4to7": {
-   "n": 59,
-   "rating": 50,
-   "hitRate": 17,
-   "inRange": 81,
+   "n": 63,
+   "rating": 53,
+   "hitRate": 22,
+   "inRange": 83,
    "amountScore": 64,
-   "mae": 1.54,
-   "bias": 0.7,
-   "bigDays": 0,
-   "bigCaught": 0,
+   "mae": 1.74,
+   "bias": 0.4,
+   "bigDays": 4,
+   "bigCaught": 4,
    "fromApp": 0,
-   "fromModels": 59
+   "fromModels": 63
   },
   "d8to15": null
  },
  "buckets": [
   {
    "leads": "1",
-   "n": 39,
+   "n": 40,
    "rating": 86,
-   "hitRate": 79,
+   "hitRate": 80,
    "inRange": 95,
-   "amountScore": 85,
-   "mae": 0.62,
-   "bias": 0.33,
-   "bigDays": 0,
-   "bigCaught": 0,
+   "amountScore": 84,
+   "mae": 0.67,
+   "bias": 0.26,
+   "bigDays": 1,
+   "bigCaught": 1,
    "fromApp": 0,
-   "fromModels": 39
+   "fromModels": 40
   },
   {
    "leads": "2",
-   "n": 39,
+   "n": 40,
    "rating": 85,
-   "hitRate": 79,
-   "inRange": 92,
+   "hitRate": 80,
+   "inRange": 90,
    "amountScore": 86,
-   "mae": 0.57,
-   "bias": 0.31,
-   "bigDays": 0,
-   "bigCaught": 0,
+   "mae": 0.64,
+   "bias": 0.22,
+   "bigDays": 1,
+   "bigCaught": 1,
    "fromApp": 0,
-   "fromModels": 39
+   "fromModels": 40
   },
   {
    "leads": "3",
-   "n": 39,
+   "n": 40,
    "rating": 86,
-   "hitRate": 77,
-   "inRange": 97,
-   "amountScore": 88,
-   "mae": 0.49,
-   "bias": 0.26,
-   "bigDays": 0,
-   "bigCaught": 0,
+   "hitRate": 78,
+   "inRange": 95,
+   "amountScore": 87,
+   "mae": 0.63,
+   "bias": 0.1,
+   "bigDays": 1,
+   "bigCaught": 1,
    "fromApp": 0,
-   "fromModels": 39
+   "fromModels": 40
   },
   {
    "leads": "4-5",
-   "n": 78,
+   "n": 80,
    "rating": 80,
-   "hitRate": 68,
+   "hitRate": 69,
    "inRange": 94,
    "amountScore": 83,
-   "mae": 0.73,
-   "bias": 0.42,
-   "bigDays": 0,
-   "bigCaught": 0,
+   "mae": 0.84,
+   "bias": 0.28,
+   "bigDays": 2,
+   "bigCaught": 2,
    "fromApp": 0,
-   "fromModels": 78
+   "fromModels": 80
   },
   {
    "leads": "6-7",
-   "n": 78,
+   "n": 80,
    "rating": 81,
-   "hitRate": 69,
-   "inRange": 92,
-   "amountScore": 84,
-   "mae": 0.67,
-   "bias": 0.35,
-   "bigDays": 0,
-   "bigCaught": 0,
+   "hitRate": 70,
+   "inRange": 93,
+   "amountScore": 83,
+   "mae": 0.75,
+   "bias": 0.26,
+   "bigDays": 2,
+   "bigCaught": 2,
    "fromApp": 0,
-   "fromModels": 78
+   "fromModels": 80
   },
   {
    "leads": "8-10",
@@ -161,17 +161,17 @@
  ],
  "calibration": {
   "High": {
-   "n": 168,
-   "rating": 89,
+   "n": 170,
+   "rating": 88,
    "hitRate": 82,
    "inRange": 95,
    "amountScore": 90,
-   "mae": 0.41,
-   "bias": 0.15,
-   "bigDays": 0,
-   "bigCaught": 0,
+   "mae": 0.44,
+   "bias": 0.11,
+   "bigDays": 2,
+   "bigCaught": 2,
    "fromApp": 0,
-   "fromModels": 168
+   "fromModels": 170
   },
   "Medium": {
    "n": 84,
@@ -187,25 +187,33 @@
    "fromModels": 84
   },
   "Low": {
-   "n": 21,
-   "rating": 73,
-   "hitRate": 62,
-   "inRange": 95,
-   "amountScore": 65,
-   "mae": 1.5,
-   "bias": 1.24,
-   "bigDays": 0,
-   "bigCaught": 0,
+   "n": 26,
+   "rating": 75,
+   "hitRate": 69,
+   "inRange": 92,
+   "amountScore": 64,
+   "mae": 2.17,
+   "bias": 0.14,
+   "bigDays": 5,
+   "bigCaught": 5,
    "fromApp": 0,
-   "fromModels": 21
+   "fromModels": 26
   }
  },
  "season": {
-  "days": 39,
-  "forecastIn": 25,
-  "actualIn": 12
+  "days": 40,
+  "forecastIn": 34.37,
+  "actualIn": 24
  },
  "recent": [
+  {
+   "date": "2026-12-10",
+   "actual": 12,
+   "depth": 14,
+   "f1": 9.37,
+   "f3": 5.87,
+   "f7": 13.24
+  },
   {
    "date": "2026-12-09",
    "actual": 0,
@@ -365,17 +373,9 @@
    "f1": 0,
    "f3": 0,
    "f7": 0
-  },
-  {
-   "date": "2026-11-19",
-   "actual": 0,
-   "depth": 5,
-   "f1": 0.35,
-   "f3": 0.65,
-   "f7": 1.01
   }
  ],
- "snapshots": 1,
+ "snapshots": 2,
  "firstSnapshot": "2026-12-10",
  "notes": []
 }
