@@ -87,8 +87,8 @@ Top of screen (sticky):
 
 Layout follows the Snow-Forecast.com app screen the owner supplied (`docs/reference/forecast-grid-reference.png`), drawn with our own icons and colors and no Snow-Forecast branding.
 
-1. **Elevation precip grid** (top card): rows 7,300 / 6,540 / 5,366 ft (Summit, Mid, Base; always all three). One small bar per AM / PM / night for days 1-16, one bar per day for days 17-30. Pink = snow, blue = rain, stacked; height = water amount so snow and rain compare fairly. Past periods faded, trend days dimmed. Date labels on Mondays. A white box shows which days are visible in the matrix and follows its scroll; tapping a day scrolls the matrix there.
-2. **Snow total slider** (v1.8.0, between the two cards): answers "how much snow between now and the day I ski?" without adding columns by hand.
+1. **Elevation precip grid** (below the snow total card): rows 7,300 / 6,540 / 5,366 ft (Summit, Mid, Base; always all three). One small bar per AM / PM / night for days 1-16, one bar per day for days 17-30. Pink = snow, blue = rain, stacked; height = water amount so snow and rain compare fairly. Past periods faded, trend days dimmed. Date labels on Mondays. A white box shows which days are visible in the matrix and follows its scroll; tapping a day scrolls the matrix there.
+2. **Snow total slider** (v1.8.0; top card since v1.8.1, above the elevation chart): answers "how much snow between now and the day I ski?" without adding columns by hand.
    - One track with two handles, today (Now) through day 14, one stop per day. Left handle = first day, right handle = last day, both included. Default: now through day 3. Handles can't cross; pushing one past the other moves both.
    - Header shows the span ("Now through Mon 21 · 4 days", "Sun 20 through Tue 22 · 3 days").
    - Three tiles (Summit, Mid, Base) with the total in inches and the model-spread range under it. The selected zone is outlined; tapping a tile switches the Grid zone. The selection is kept while the app stays open.

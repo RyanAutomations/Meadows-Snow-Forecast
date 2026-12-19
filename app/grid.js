@@ -366,6 +366,7 @@ function renderGrid(fc) {
   es += `<rect id="egBox" x="0" y="17" width="40" height="${rowH * 3 + 2}" rx="5" class="eg-box"/></svg>`;
 
   host.innerHTML = `
+    ${sumCardHTML(S, zid)}
     <section class="eg card">
       <div class="eg-wrap">
         <div class="eg-labels">${zonesTop.map((z) => `<div><b>${z.elevFt.toLocaleString('en-US')}ft</b><span>${z.name}</span></div>`).join('')}</div>
@@ -373,7 +374,6 @@ function renderGrid(fc) {
       </div>
       <div class="eg-legend small"><span><i class="eg-sw snow"></i>Snow</span><span><i class="eg-sw rain"></i>Rain</span><span class="muted">Bar = water amount; tap a day to jump</span></div>
     </section>
-    ${sumCardHTML(S, zid)}
     <section class="gm card">
       <div class="gm-top small"><span>${zoneById(zid).name} · ${zoneById(zid).elevFt.toLocaleString('en-US')} ft · ${zoneById(zid).where}</span><span class="muted">Base start: ${Math.round(baseRun.start.depth)}" (${{ snotel: 'SNOTEL', override: 'your entry', model: 'model', none: 'not set' }[baseRun.start.src]})</span></div>
       <div class="gm-wrap">

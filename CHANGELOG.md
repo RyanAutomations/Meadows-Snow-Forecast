@@ -4,6 +4,10 @@ Newest first. Each entry: what changed, why, and decisions made. Keep the "Next 
 
 ---
 
+## 1.8.1 (2026-12-18): Snow total card moved up
+
+- The Snow total card is now the first card in the Grid, above the elevation chart. Owner's request.
+
 ## 1.8.0 (2026-12-18): Snow total slider in the Grid
 
 - New **Snow total** card between the elevation chart and the matrix. Two handles pick a span from now out to 14 days ahead (both ends included). Tiles show the total for Summit, Mid and Base with the model-spread range; the selected zone is outlined and a tile tap switches zones. Owner's request: "If it's Friday night and I ski Monday, how much falls before then?"
