@@ -280,6 +280,7 @@ Examples: calm, dry, 23°F, unknown sky = 5.0 (Fair). 6" overnight, 24°F, partl
   column value = base at the column's last hour
   ```
   After the hourly data ends, the daily rule from section 10 continues, and each day column shows base + that day's new snow.
+- **Snow total slider** (`sumDays`, `bindSumCard`): per zone, for days 0-14 (`SUM_DAYS` = 15), `{snow, lo, hi, conf, tier}` from `fc.days[i].zones[z]`. Day 0 is scaled by the share still ahead: `scaledSum(hours from nowIdx to midnight) / day snow`, clamped 0-1. Span total = sum of `snow`; range = sum of `lo` and sum of `hi` (shown only when 1"+ apart). Two stacked `<input type=range>` (pointer events only on the thumbs, 28 px thumbs in a 44 px row); handles are kept in order on input. Selection lives in `gridState.sumFrom/sumTo` (memory only, since day indexes shift each day). Values update in place; no grid re-render.
 - **Weather icon** (our SVGs): snow 2"+ heavy snow; snow; mix; rain; else cloud cover < 25% sun or moon (night columns), < 70% partly cloudy, else cloudy; unknown cloud = gray cloud.
 - **Elevation grid**: per zone, per period (or day), liquid amounts: snow-water and rain stacked, scaled to the largest value on screen. Day 17-30 bars use day snow / snow-to-water ratio (or /10) and day rain.
 - **Scroll sync**: on matrix scroll, the first and last day groups in view set the elevation grid's white box (`#egBox`); the elevation grid scrolls to keep it visible. Tapping an elevation day (`.eg-hit`) smooth-scrolls the matrix to that day's first column. Expanding a day re-renders and restores the matrix scroll position.
@@ -377,6 +378,7 @@ fc = {
 
 ```
 npm i -D playwright && npx playwright install chromium
+node tests/run.js sum        # Snow total slider: drag both handles, crossing, zone tile tap, totals vs fc.days
 node tests/run.js grid       # Grid: columns, base/conf rows, scroll sync, 3-hr expand, Ski Score sheet, Snowpack tab
 node tests/run.js ski        # prints all 35 scores + reasons, opens a breakdown, chart markers
 node tests/run.js near       # 7-Day Detail: summary, default-open days, expand, 3-hr, compare, switch to Extended

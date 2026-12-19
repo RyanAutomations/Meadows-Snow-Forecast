@@ -64,11 +64,37 @@ const srv=http.createServer((q,s)=>{ let p=decodeURIComponent(q.url.split('?')[0
     console.log('cleared:', await pg.textContent('#spStartSrc'));
     await pg.screenshot({path:`${OUT}/sp-override.png`});
   }
-  if(mode!=='grid' && mode!=='fail' && mode!=='offline2' && await pg.$('#viewSwitch button[data-view="near"]')){ await pg.click('#viewSwitch button[data-view="near"]'); await pg.waitForTimeout(200); }
+  if(mode!=='grid' && mode!=='sum' && mode!=='fail' && mode!=='offline2' && await pg.$('#viewSwitch button[data-view="near"]')){ await pg.click('#viewSwitch button[data-view="near"]'); await pg.waitForTimeout(200); }
   if(mode==='accuracy'){ await pg.evaluate(()=>{const c=document.getElementById('accCard'); c.querySelector('details').open=true; c.scrollIntoView();}); await pg.waitForTimeout(300); console.log('acc summary:', await pg.textContent('#accSummary')); await pg.screenshot({path:`${OUT}/accuracy.png`}); await pg.evaluate(()=>window.scrollBy(0,650)); await pg.screenshot({path:`${OUT}/accuracy2.png`}); await pg.evaluate(()=>window.scrollBy(0,650)); await pg.screenshot({path:`${OUT}/accuracy3.png`}); }
   if(mode==='abouttab'){ await pg.click('#tabBar [data-tab="about"]'); await pg.waitForTimeout(900); console.log('about open:', await pg.evaluate(()=>document.querySelector('#aboutCard details').open), 'top:', await pg.evaluate(()=>Math.round(document.getElementById('aboutCard').getBoundingClientRect().top))); await pg.screenshot({path:`${OUT}/about-tab.png`}); }
   if(mode==='hint'){ const vis=()=>pg.evaluate(()=>getComputedStyle(document.getElementById('installHint')).display); console.log('hint shown:', await vis()); await pg.click('#installClose'); console.log('after X:', await vis()); await pg.reload(); await pg.waitForTimeout(1500); console.log('after reload:', await vis()); }
   if(mode==='about'){ await pg.evaluate(()=>{document.querySelector('#aboutCard details').open=true; document.getElementById('aboutCard').scrollIntoView();}); await pg.waitForTimeout(200); await pg.screenshot({path:`${OUT}/about.png`}); await pg.evaluate(()=>window.scrollBy(0,700)); await pg.screenshot({path:`${OUT}/about2.png`}); }
+  if(mode==='sum'){
+    await pg.evaluate(()=>{ const h=document.getElementById('installHint'); if(h) h.hidden=true; document.getElementById('sumCard').scrollIntoView(); window.scrollBy(0,-260); });
+    await pg.waitForTimeout(200);
+    const read=()=>pg.evaluate(()=>({range:document.getElementById('sumRange').textContent, zones:[...document.querySelectorAll('#sumZones .st-z')].map(e=>e.dataset.z+'='+e.querySelector('b').textContent+' '+e.querySelector('.st-r').textContent), note:document.getElementById('sumNote').textContent}));
+    console.log('default:', JSON.stringify(await read()));
+    await pg.screenshot({path:`${OUT}/sum-default.png`});
+    // drag the right handle with touch-like mouse moves
+    const box=await pg.evaluate(()=>{const r=document.querySelector('.st-slider').getBoundingClientRect(); return {x:r.x,y:r.y,w:r.width,h:r.height};});
+    const xAt=(i)=>box.x+14+(box.w-28)*i/14;
+    await pg.mouse.move(xAt(3),box.y+22); await pg.mouse.down(); await pg.mouse.move(xAt(6),box.y+22,{steps:6}); await pg.mouse.up();
+    console.log('drag right to 6:', JSON.stringify(await read()));
+    await pg.mouse.move(xAt(0),box.y+22); await pg.mouse.down(); await pg.mouse.move(xAt(2),box.y+22,{steps:6}); await pg.mouse.up();
+    console.log('drag left to 2:', JSON.stringify(await read()));
+    await pg.screenshot({path:`${OUT}/sum-dragged.png`});
+    // check totals against fc.days for days 2..6 (no day 0 partial)
+    console.log('expected mid 2..6:', await pg.evaluate(()=>state.fc.days.slice(2,7).reduce((a,d)=>a+(d.zones.mid.snow||0),0).toFixed(2)));
+    // cross handles: push left past right
+    await pg.evaluate(()=>{const f=document.getElementById('sumFrom'); f.value=10; f.dispatchEvent(new Event('input'));});
+    console.log('left past right:', JSON.stringify(await read()), await pg.evaluate(()=>[sumFrom.value,sumTo.value].join('-')));
+    await pg.evaluate(()=>{const f=document.getElementById('sumFrom'); f.value=14; f.dispatchEvent(new Event('input'));});
+    await pg.mouse.move(xAt(14),box.y+22); await pg.mouse.down(); await pg.mouse.move(xAt(11),box.y+22,{steps:6}); await pg.mouse.up();
+    console.log('both at end, drag back:', await pg.evaluate(()=>[sumFrom.value,sumTo.value].join('-')));
+    await pg.click('#sumZones [data-z="summit"]'); await pg.waitForTimeout(200);
+    console.log('zone after tile tap:', await pg.evaluate(()=>state.settings.zone), 'kept range:', await pg.evaluate(()=>[sumFrom.value,sumTo.value].join('-')));
+    console.log('page overflow:', await pg.evaluate(()=>document.documentElement.scrollWidth));
+  }
   if(mode==='grid'){
     console.log('view:', await pg.evaluate(()=>state.settings.view));
     await pg.evaluate(()=>{ const h=document.getElementById('installHint'); if(h) h.hidden=true; document.querySelector('.gm').scrollIntoView(); window.scrollBy(0,-150); });

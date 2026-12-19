@@ -4,6 +4,14 @@ Newest first. Each entry: what changed, why, and decisions made. Keep the "Next 
 
 ---
 
+## 1.8.0 (2026-12-18): Snow total slider in the Grid
+
+- New **Snow total** card between the elevation chart and the matrix. Two handles pick a span from now out to 14 days ahead (both ends included). Tiles show the total for Summit, Mid and Base with the model-spread range; the selected zone is outlined and a tile tap switches zones. Owner's request: "If it's Friday night and I ski Monday, how much falls before then?"
+- "Now" counts only the rest of today, so a Friday-night reading doesn't include snow that already fell.
+- The card notes the lowest confidence of any day in the span, since a long span mixes high-confidence and trend days.
+- Test mode `sum` (drags both handles, crossing, tile tap, totals against the daily numbers).
+- Docs: corrected the 1.7.0 note below. Storm days have since been scored (Dec 13: storm days 1-3 rated 61, days 4-7 rated 55).
+
 ## 1.7.0 (2026-12-10): Forecast accuracy auditor
 
 - New **audit job** (`audit/audit.mjs`, run daily at 7:17 AM PST by `.github/workflows/audit.yml`). Snow only, Base zone (5,366 ft). Owner's request.
@@ -12,7 +20,7 @@ Newest first. Each entry: what changed, why, and decisions made. Keep the "Next 
   - Score per forecast, 0-100: 40% snow vs. no snow right (1" cutoff), 30% measured amount inside the forecast range ±1", 30% amount closeness. Rated by lead time, confidence tier, and storm days only (1"+ forecast or measured).
   - Output: `app/data/audit.json`, deployed with the app. The Pages workflow now also runs after each audit.
 - New collapsible **Forecast accuracy** card on every view (`app/accuracy.js`): ratings for days 1-3 / 4-7 / 8-15, storm-day ratings, season totals, table by days ahead, confidence check, last 14 days (measured vs. 1/3/7-day forecasts), method and limits. Hidden if `audit.json` can't load.
-- First result (Nov 1 to Dec 9, 39 days, 273 forecasts, mostly rebuilt from models): days 1-3 rated 86, days 4-7 rated 80. Forecasts ran high: 25" forecast the day before vs. 12" of measured depth gain. High-confidence forecasts scored 89, Medium and Low 73. No 1"+ storm days yet in a mostly dry early season, so storm ratings are still collecting.
+- First result (Nov 1 to Dec 9, 39 days, 273 forecasts, mostly rebuilt from models): days 1-3 rated 86, days 4-7 rated 80. Forecasts ran high: 25" forecast the day before vs. 12" of measured depth gain. High-confidence forecasts scored 89, Medium and Low 73. Storm ratings were still collecting at release (see 1.8.0 for the first numbers).
 - Decision: SNOTEL depth gain undercounts new snow (settling, warm ground), so a positive bias is partly the yardstick. The card says so.
 - `app.js` now exports more helpers for Node (`fetchDeterministic`, `fetchEnsemble`, `omParams`, and others) so the audit reuses the app's math instead of copying it.
 - Tests: `tests/audit.test.mjs` (7 tests, run by the audit job before it writes anything) and UI mode `accuracy`.

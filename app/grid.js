@@ -11,7 +11,89 @@ const GRID = {
   PERIODS: [['AM', 6, 12], ['PM', 12, 18], ['night', 18, 30]],                  // hours from 00:00 of the day; night runs to 6 AM
   THREE_HR: [['6a', 6, 9], ['9a', 9, 12], ['12p', 12, 15], ['3p', 15, 18], ['6p', 18, 21], ['9p', 21, 24], ['12a', 24, 27], ['3a', 27, 30]],
 };
-const gridState = { expanded: new Set(), bound: false, scrollLeft: 0 };
+const gridState = { expanded: new Set(), bound: false, scrollLeft: 0, sumFrom: 0, sumTo: 3 };
+const SUM_DAYS = 15;   // snow total slider: today through day 14
+
+// Per-zone daily snow for the total slider. Day 0 counts only the hours still ahead.
+function sumDays(fc, cache) {
+  const out = {};
+  const days = fc.days.slice(0, SUM_DAYS);
+  for (const z of RESORT.zones) {
+    out[z.id] = days.map((d) => {
+      const zd = d.zones[z.id];
+      let f = 1;
+      if (d.i === 0 && fc.near && isNum(zd.snow) && zd.snow > 0) {
+        const left = nearIdxs(fc, d.date, 0, 24).filter((j) => j >= fc.near.nowIdx);
+        const rest = left.length ? scaledSum(fc, z.id, left, 'snow', cache) : 0;
+        f = isNum(rest) ? clamp(rest / zd.snow, 0, 1) : 1;
+      }
+      const v = (x) => (isNum(x) ? Math.max(0, x) * f : 0);
+      return { snow: v(zd.snow), lo: v(zd.lo), hi: v(zd.hi), conf: zd.conf, tier: zd.tier };
+    });
+  }
+  return { days, z: out };
+}
+const sumLbl = (d, short) => {
+  if (d.i === 0) return 'Today';
+  if (d.i === 1 && !short) return 'Tomorrow';
+  const dt = new Date(d.date + 'T12:00:00'), dow = dt.toLocaleDateString('en-US', { weekday: 'short' });
+  return short || d.i < 2 ? dow : `${dow} ${dt.getDate()}`;
+};
+const fmtTot = (v) => (v < 0.5 ? '0' : v < 10 ? v.toFixed(1).replace(/\.0$/, '') : String(Math.round(v)));
+
+function sumCardHTML(S, zid) {
+  const n = S.days.length;
+  const ticks = S.days.map((d) => `<span>${d.i === 0 ? 'Now' : sumLbl(d, true).slice(0, 2)}</span>`).join('');
+  return `<section class="st card" id="sumCard">
+      <div class="st-head"><h2>Snow total</h2><span class="small muted" id="sumRange"></span></div>
+      <div class="st-zones" id="sumZones">${[...RESORT.zones].reverse().map((z) => `<div class="st-z${z.id === zid ? ' on' : ''}" data-z="${z.id}"><span class="lbl">${z.name}</span><b>-</b><span class="st-r small muted"></span></div>`).join('')}</div>
+      <div class="st-slider" style="--n:${n - 1}">
+        <div class="st-track"><i id="sumFill"></i></div>
+        <input type="range" id="sumFrom" min="0" max="${n - 1}" step="1" value="${gridState.sumFrom}" aria-label="First day">
+        <input type="range" id="sumTo" min="0" max="${n - 1}" step="1" value="${gridState.sumTo}" aria-label="Last day">
+      </div>
+      <div class="st-ticks">${ticks}</div>
+      <p class="small muted st-note" id="sumNote"></p>
+    </section>`;
+}
+
+function bindSumCard(S) {
+  const from = $('#sumFrom'), to = $('#sumTo'), n = S.days.length;
+  if (!from) return;
+  gridState.sumFrom = clamp(gridState.sumFrom, 0, n - 1); gridState.sumTo = clamp(gridState.sumTo, 0, n - 1);
+  const update = (moved) => {
+    let a = +from.value, b = +to.value;
+    if (a > b) { if (moved === from) b = a; else a = b; from.value = a; to.value = b; }
+    gridState.sumFrom = a; gridState.sumTo = b;
+    // keep the handle that sits on top movable when both are at the same spot
+    from.style.zIndex = a === n - 1 ? 4 : 3;
+    $('#sumFill').style.left = `${100 * a / (n - 1)}%`;
+    $('#sumFill').style.right = `${100 - 100 * b / (n - 1)}%`;
+    const da = S.days[a], db = S.days[b];
+    const lab = a === b ? (a === 0 ? 'Rest of today' : sumLbl(da)) : `${a === 0 ? 'Now' : sumLbl(da)} through ${sumLbl(db)}`;
+    $('#sumRange').textContent = `${lab} · ${b - a + 1} day${b > a ? 's' : ''}`;
+    let worst = null;
+    for (const z of RESORT.zones) {
+      const seg = S.z[z.id].slice(a, b + 1);
+      const t = sumOf(seg.map((x) => x.snow)), lo = sumOf(seg.map((x) => x.lo)), hi = sumOf(seg.map((x) => x.hi));
+      const el = $(`#sumZones [data-z="${z.id}"]`);
+      el.querySelector('b').textContent = `${fmtTot(t)}"`;
+      el.querySelector('.st-r').textContent = hi - lo >= 1 ? `${fmtTot(lo)}-${fmtTot(hi)}"` : '';
+      for (const x of seg) if (isNum(x.conf) && (!worst || x.conf < worst.conf)) worst = x;
+    }
+    const tierName = { high: 'High', med: 'Medium', low: 'Low', trend: 'Trend only' };
+    $('#sumNote').textContent = worst ? `Range = model spread. Lowest confidence in this span: ${worst.conf}% (${tierName[worst.tier] || worst.tier}).` : '';
+  };
+  from.addEventListener('input', () => update(from));
+  to.addEventListener('input', () => update(to));
+  // tap a zone tile to switch the grid zone
+  document.querySelectorAll('#sumZones .st-z').forEach((el) => el.addEventListener('click', () => {
+    if (el.dataset.z === state.settings.zone) return;
+    const btn = document.querySelector(`[data-zone="${el.dataset.z}"]`);
+    if (btn) btn.click();
+  }));
+  update(to);
+}
 
 function addDays(date, n) { return new Date(new Date(date + 'T12:00:00Z').getTime() + n * 86400e3).toISOString().slice(0, 10); }
 // Hours [h0, h1) counted from 00:00 of `date`; hours >= 24 fall on the next day.
@@ -247,6 +329,7 @@ function renderGrid(fc) {
     else elevCols.push({ d, w: GRID.ELEV_DAILY });
   }
   const zonesTop = [...RESORT.zones].reverse();
+  const S = sumDays(fc, cache);
   const elevVals = zonesTop.map((z) => elevCols.map((c) => {
     if (c.idxs) {
       const swe = scaledSum(fc, z.id, c.idxs, 'swe', cache), p = scaledSum(fc, z.id, c.idxs, 'p', cache);
@@ -290,6 +373,7 @@ function renderGrid(fc) {
       </div>
       <div class="eg-legend small"><span><i class="eg-sw snow"></i>Snow</span><span><i class="eg-sw rain"></i>Rain</span><span class="muted">Bar = water amount; tap a day to jump</span></div>
     </section>
+    ${sumCardHTML(S, zid)}
     <section class="gm card">
       <div class="gm-top small"><span>${zoneById(zid).name} · ${zoneById(zid).elevFt.toLocaleString('en-US')} ft · ${zoneById(zid).where}</span><span class="muted">Base start: ${Math.round(baseRun.start.depth)}" (${{ snotel: 'SNOTEL', override: 'your entry', model: 'model', none: 'not set' }[baseRun.start.src]})</span></div>
       <div class="gm-wrap">
@@ -300,6 +384,7 @@ function renderGrid(fc) {
     <p class="small muted near-note">AM 6a-12p, PM 12p-6p, night 6p-6a. Tap &#8644; on a day for 3-hour columns, and a score for its breakdown. Days 17-30 are one column per day from the ensembles (trend only; ~ marks a daily average temperature). Base = projected depth at the end of each column.</p>`;
 
   bindSkiBadges(host);
+  bindSumCard(S);
   host.querySelectorAll('[data-exp]').forEach((b) => b.addEventListener('click', (e) => {
     e.stopPropagation();
     const i = +b.dataset.exp;

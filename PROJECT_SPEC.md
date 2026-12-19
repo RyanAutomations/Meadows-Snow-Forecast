@@ -88,13 +88,18 @@ Top of screen (sticky):
 Layout follows the Snow-Forecast.com app screen the owner supplied (`docs/reference/forecast-grid-reference.png`), drawn with our own icons and colors and no Snow-Forecast branding.
 
 1. **Elevation precip grid** (top card): rows 7,300 / 6,540 / 5,366 ft (Summit, Mid, Base; always all three). One small bar per AM / PM / night for days 1-16, one bar per day for days 17-30. Pink = snow, blue = rain, stacked; height = water amount so snow and rain compare fairly. Past periods faded, trend days dimmed. Date labels on Mondays. A white box shows which days are visible in the matrix and follows its scroll; tapping a day scrolls the matrix there.
-2. **Forecast matrix** (selected zone): pinned label column on the left, sideways scroll out to **30 days**.
+2. **Snow total slider** (v1.8.0, between the two cards): answers "how much snow between now and the day I ski?" without adding columns by hand.
+   - One track with two handles, today (Now) through day 14, one stop per day. Left handle = first day, right handle = last day, both included. Default: now through day 3. Handles can't cross; pushing one past the other moves both.
+   - Header shows the span ("Now through Mon 21 · 4 days", "Sun 20 through Tue 22 · 3 days").
+   - Three tiles (Summit, Mid, Base) with the total in inches and the model-spread range under it. The selected zone is outlined; tapping a tile switches the Grid zone. The selection is kept while the app stays open.
+   - "Now" counts only the hours left today. A note gives the lowest confidence of any day in the span.
+3. **Forecast matrix** (selected zone): pinned label column on the left, sideways scroll out to **30 days**.
    - Columns: **AM 6a-12p, PM 12p-6p, night 6p-6a** for days 1-16 (periods already over are skipped). Days 17-30 are one `day` column each (ensemble trend).
    - Day header: date, **Ski Score badge** (tap for breakdown), with a "Ski score" label in the pinned label column, and an expand button that switches that day to **3-hour columns** (6a ... 3a) and back.
    - Rows, top to bottom: weather icon; wind badge (sustained mph in a circle, arrow pointing where the wind blows, colored by gust: white < 15, green 15+, yellow within 5 of the caution threshold, orange caution to hold, red at hold threshold); **New snow (in)** in pink with a gray amount bar; **Base (in)**: cumulative projected depth at the end of the column, one decimal; **Conf**: confidence % colored by tier; Rain (in) in blue; **Max °F** and **Feels °F** as colored bands (pale yellow 40+, pale cyan 33-39, cyan 28-32, sky 20-27, blue 10-19, deep blue under 10); Humid %; Freeze ft in purple.
    - Day columns (17-30): wind shows the ensemble gust ("gust"), Max shows the daily average with "~", Feels and Humid show "-".
    - The card header names the zone and where it is, and the starting base and its source.
-3. Units are °F only (owner decision, 2026-11-30); no °C toggle.
+4. Units are °F only (owner decision, 2026-11-30); no °C toggle.
 
 Shared below the nav: status banner (errors, stale data, partial sources), one-time iOS bookmark hint ("Bookmark it: tap Share, then Add to Home Screen."), NWS alert banners (tap to expand). Shared at the bottom: **About Meadows Snow** (collapsed pitch on sources and method: four-model median, 82-run ensemble, lead-time blend, elevation snow physics, NWS and SNOTEL ground truth, ridge-top wind, Ski Score; ends with a not-affiliated note), NWS forecaster notes (collapsed), "How this forecast works", data credits. The About copy must stay factually true: public data, no invented accuracy claims.
 
