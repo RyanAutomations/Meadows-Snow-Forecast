@@ -1,0 +1,271 @@
+{
+ "issued": "2026-12-20T11:19",
+ "issuedDate": "2026-12-20",
+ "appVersion": "1.8.1",
+ "sources": [
+  "ECMWF 9 km",
+  "GFS / HRRR",
+  "Canadian GEM",
+  "German ICON",
+  "ECMWF ensemble (51)",
+  "GFS ensemble (31)"
+ ],
+ "days": [
+  {
+   "date": "2026-12-20",
+   "lead": 0,
+   "base": {
+    "snow": 18.22,
+    "lo": 11.43,
+    "hi": 34.02,
+    "conf": 70
+   },
+   "mid": {
+    "snow": 21.37
+   },
+   "summit": {
+    "snow": 22.12
+   }
+  },
+  {
+   "date": "2026-12-21",
+   "lead": 1,
+   "base": {
+    "snow": 17.4,
+    "lo": 8.71,
+    "hi": 27.56,
+    "conf": 70
+   },
+   "mid": {
+    "snow": 20.37
+   },
+   "summit": {
+    "snow": 21.84
+   }
+  },
+  {
+   "date": "2026-12-22",
+   "lead": 2,
+   "base": {
+    "snow": 3.87,
+    "lo": 1.44,
+    "hi": 5.6,
+    "conf": 72
+   },
+   "mid": {
+    "snow": 4.35
+   },
+   "summit": {
+    "snow": 4.62
+   }
+  },
+  {
+   "date": "2026-12-23",
+   "lead": 3,
+   "base": {
+    "snow": 0.32,
+    "lo": 0.05,
+    "hi": 1.05,
+    "conf": 82
+   },
+   "mid": {
+    "snow": 0.36
+   },
+   "summit": {
+    "snow": 0.38
+   }
+  },
+  {
+   "date": "2026-12-24",
+   "lead": 4,
+   "base": {
+    "snow": 7.76,
+    "lo": 2.52,
+    "hi": 16.97,
+    "conf": 34
+   },
+   "mid": {
+    "snow": 9.22
+   },
+   "summit": {
+    "snow": 10.07
+   }
+  },
+  {
+   "date": "2026-12-25",
+   "lead": 5,
+   "base": {
+    "snow": 1.47,
+    "lo": 0.39,
+    "hi": 4.39,
+    "conf": 56
+   },
+   "mid": {
+    "snow": 1.74
+   },
+   "summit": {
+    "snow": 1.88
+   }
+  },
+  {
+   "date": "2026-12-26",
+   "lead": 6,
+   "base": {
+    "snow": 4.35,
+    "lo": 2.66,
+    "hi": 7.13,
+    "conf": 65
+   },
+   "mid": {
+    "snow": 5.02
+   },
+   "summit": {
+    "snow": 5.44
+   }
+  },
+  {
+   "date": "2026-12-27",
+   "lead": 7,
+   "base": {
+    "snow": 1.91,
+    "lo": 0.52,
+    "hi": 4,
+    "conf": 60
+   },
+   "mid": {
+    "snow": 2.22
+   },
+   "summit": {
+    "snow": 2.38
+   }
+  },
+  {
+   "date": "2026-12-28",
+   "lead": 8,
+   "base": {
+    "snow": 0.15,
+    "lo": 0,
+    "hi": 1.19,
+    "conf": 61
+   },
+   "mid": {
+    "snow": 0.17
+   },
+   "summit": {
+    "snow": 0.18
+   }
+  },
+  {
+   "date": "2026-12-29",
+   "lead": 9,
+   "base": {
+    "snow": 1.44,
+    "lo": 0.17,
+    "hi": 4.83,
+    "conf": 37
+   },
+   "mid": {
+    "snow": 1.66
+   },
+   "summit": {
+    "snow": 1.79
+   }
+  },
+  {
+   "date": "2026-12-30",
+   "lead": 10,
+   "base": {
+    "snow": 3.26,
+    "lo": 1.44,
+    "hi": 4.98,
+    "conf": 48
+   },
+   "mid": {
+    "snow": 3.85
+   },
+   "summit": {
+    "snow": 4.17
+   }
+  },
+  {
+   "date": "2026-12-31",
+   "lead": 11,
+   "base": {
+    "snow": 2.53,
+    "lo": 0.52,
+    "hi": 6.36,
+    "conf": 36
+   },
+   "mid": {
+    "snow": 3.01
+   },
+   "summit": {
+    "snow": 3.31
+   }
+  },
+  {
+   "date": "2027-01-01",
+   "lead": 12,
+   "base": {
+    "snow": 2.24,
+    "lo": 0,
+    "hi": 5.41,
+    "conf": 23
+   },
+   "mid": {
+    "snow": 2.59
+   },
+   "summit": {
+    "snow": 2.8
+   }
+  },
+  {
+   "date": "2027-01-02",
+   "lead": 13,
+   "base": {
+    "snow": 2.2,
+    "lo": 0,
+    "hi": 6.08,
+    "conf": 28
+   },
+   "mid": {
+    "snow": 2.69
+   },
+   "summit": {
+    "snow": 2.93
+   }
+  },
+  {
+   "date": "2027-01-03",
+   "lead": 14,
+   "base": {
+    "snow": 2.37,
+    "lo": 0.68,
+    "hi": 5.03,
+    "conf": 26
+   },
+   "mid": {
+    "snow": 2.76
+   },
+   "summit": {
+    "snow": 2.97
+   }
+  },
+  {
+   "date": "2027-01-04",
+   "lead": 15,
+   "base": {
+    "snow": 2.13,
+    "lo": 0.84,
+    "hi": 6.01,
+    "conf": 16
+   },
+   "mid": {
+    "snow": 2.53
+   },
+   "summit": {
+    "snow": 2.77
+   }
+  }
+ ]
+}
