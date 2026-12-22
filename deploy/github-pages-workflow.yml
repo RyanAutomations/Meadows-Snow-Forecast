@@ -7,6 +7,14 @@ on:
     # pushes made by the audit job don't trigger 'push', so redeploy when it finishes
     workflows: ["Forecast audit"]
     types: [completed]
+  schedule:
+    # Mountain report pulls (UTC). In winter (PST) these are 4:40, 5:10, 5:25, 5:40, 5:55, 6:10, 6:40 AM,
+    # then hourly 7:10 AM to 3:10 PM. GitHub can start scheduled runs 5-20 minutes late.
+    # A scheduled run only deploys when the report changed.
+    - cron: '40 12 * * *'
+    - cron: '10,25,40,55 13 * * *'
+    - cron: '10,40 14 * * *'
+    - cron: '10 15-23 * * *'
   workflow_dispatch:
 
 permissions:
@@ -26,9 +34,20 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Pull mountain report
+        id: report
+        env:
+          EVENT: ${{ github.event_name }}
+        run: node tests/report.test.mjs && node report/fetch-report.mjs
       - uses: actions/configure-pages@v5
+        if: steps.report.outputs.deploy == 'true'
       - uses: actions/upload-pages-artifact@v3
+        if: steps.report.outputs.deploy == 'true'
         with:
           path: app
       - id: deployment
+        if: steps.report.outputs.deploy == 'true'
         uses: actions/deploy-pages@v4

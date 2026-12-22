@@ -1,8 +1,8 @@
 /* Service worker: app shell cache-first, forecast data network-first with offline fallback. */
-const VERSION = 'v1.8.1';
+const VERSION = 'v1.9.0';
 const SHELL_CACHE = 'sf-shell-' + VERSION;
 const DATA_CACHE = 'sf-data-v1';
-const SHELL = ['./', './index.html', './styles.css', './app.js', './grid.js', './accuracy.js', './manifest.webmanifest',
+const SHELL = ['./', './index.html', './styles.css', './app.js', './grid.js', './accuracy.js', './report.js', './manifest.webmanifest',
   './icons/icon-180.png', './icons/icon-192.png', './icons/icon-512.png'];
 const DATA_HOSTS = ['api.open-meteo.com', 'ensemble-api.open-meteo.com', 'api.weather.gov', 'wcc.sc.egov.usda.gov'];
 
@@ -31,6 +31,24 @@ self.addEventListener('fetch', (e) => {
         if (hit) return hit;
         throw err;
       }
+    })());
+    return;
+  }
+  // Snow stake still: always try the camera, fall back to the last image seen (opaque responses are fine to cache)
+  if (url.hostname.endsWith('hdrelay.com')) {
+    e.respondWith((async () => {
+      const cache = await caches.open(DATA_CACHE);
+      try { const res = await fetch(req); cache.put('snowstake-last', res.clone()); return res; }
+      catch (err) { const hit = await cache.match('snowstake-last'); if (hit) return hit; throw err; }
+    })());
+    return;
+  }
+  // Daily data files (mountain report, accuracy audit): network first so a new morning report shows at once
+  if (url.origin === self.location.origin && url.pathname.includes('/data/')) {
+    e.respondWith((async () => {
+      const cache = await caches.open(DATA_CACHE);
+      try { const res = await fetch(req, { cache: 'no-cache' }); if (res.ok) cache.put(req, res.clone()); return res; }
+      catch (err) { const hit = await cache.match(req, { ignoreSearch: true }); if (hit) return hit; throw err; }
     })());
     return;
   }

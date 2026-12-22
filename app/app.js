@@ -2,7 +2,7 @@
 /* Meadows Snow: elevation-split snowfall forecast to 35 days.
    Data: Open-Meteo (forecast + ensemble APIs, CC BY 4.0) and NOAA NWS (api.weather.gov). */
 
-const APP_VERSION = '1.8.1';
+const APP_VERSION = '1.9.0';
 
 // ---------- Resort config (add more resorts here later) ----------
 const RESORT = {
@@ -53,7 +53,7 @@ const GRID_DAYS = 30;
 const FIRST_CHAIR_HOUR = 9;          // snow from 6 PM the night before to 9 AM counts as "by first chair"
 
 const LS = { cache: 'sf.cache.v1', settings: 'sf.settings.v1', point: 'sf.nwspoint.v1', hint: 'sf.hint.v1' };
-const DEFAULT_SETTINGS = { zone: 'mid', windAmber: 35, windRed: 50, view: 'grid', spZoom: 'fit', depthOverride: null, compare: false, blockHrs: 6 };
+const DEFAULT_SETTINGS = { zone: 'mid', windAmber: 35, windRed: 50, view: 'grid', spZoom: 'fit', depthOverride: null, compare: false, blockHrs: 6, reportSize: 20 };
 
 // ---------- Small utils ----------
 const $ = (s) => document.querySelector(s);
@@ -1647,6 +1647,8 @@ function initDepthDialog() {
 function initTabBar() {
   document.querySelectorAll('#tabBar [data-tab]').forEach((b) => b.addEventListener('click', () => {
     const t = b.dataset.tab;
+    if (t === 'report') { openReport(); return; }
+    if (t !== 'settings') closeReport();
     const go = (view, after) => {
       if (state.settings.view !== view) { state.settings.view = view; saveSettings(); renderViewSwitch(); renderZoneTabs(); render(); }
       setTimeout(after, 30);
@@ -1674,7 +1676,8 @@ function renderViewSwitch() {
   $('#viewGrid').hidden = v !== 'grid';
   $('#viewNear').hidden = v !== 'near';
   $('#viewExtended').hidden = v !== 'extended';
-  document.querySelectorAll('#tabBar [data-tab]').forEach((b) => b.classList.toggle('on', b.dataset.tab === 'forecast'));
+  const reportOpen = typeof REP !== 'undefined' && REP.open;
+  document.querySelectorAll('#tabBar [data-tab]').forEach((b) => b.classList.toggle('on', b.dataset.tab === (reportOpen ? 'report' : 'forecast')));
 }
 function initViewSwitch() {
   document.querySelectorAll('#viewSwitch button').forEach((b) => b.addEventListener('click', () => {

@@ -1,5 +1,5 @@
 // Offline UI test: serves ../app, intercepts every API call with mock data, drives an iPhone-size browser.
-// Usage: node tests/run.js <mode>   modes: accuracy | abouttab | hint | about | grid | near | ski | ok | sp | override | badmodel | nosnotel | fail | offline2
+// Usage: node tests/run.js <mode>   modes: report | sum | accuracy | abouttab | hint | about | grid | near | ski | ok | sp | override | badmodel | nosnotel | fail | offline2
 // Needs Playwright: npm i -D playwright && npx playwright install chromium
 let chromium;
 try { ({ chromium } = require('playwright')); } catch (e) { ({ chromium } = require('/opt/npm-tools/node_modules/playwright')); }
@@ -29,6 +29,7 @@ const srv=http.createServer((q,s)=>{ let p=decodeURIComponent(q.url.split('?')[0
     if(u.pathname.startsWith('/products/')) return j({issuanceTime:new Date().toISOString(),productText:'Area Forecast Discussion\nNational Weather Service Portland OR\n\n.SYNOPSIS...A strong atmospheric river arrives tonight with heavy Cascade snow.\n\n&&'});
     return route.abort();
   });
+  await pg.route(/hdrelay\.com/, (route)=>route.fulfill({status:200,contentType:'image/png',body:fs.readFileSync(path.join(ROOT,'icons','icon-512.png'))}));
   await pg.goto('http://localhost:8765/'); await pg.waitForTimeout(2500);
   if(mode==='offline2'){ await pg.route(/open-meteo\.com|weather\.gov/, r=>r.abort()); await pg.reload(); await pg.waitForTimeout(2000); }
   await pg.screenshot({path:`${OUT}/shot-${mode}.png`,fullPage:false});
@@ -64,11 +65,26 @@ const srv=http.createServer((q,s)=>{ let p=decodeURIComponent(q.url.split('?')[0
     console.log('cleared:', await pg.textContent('#spStartSrc'));
     await pg.screenshot({path:`${OUT}/sp-override.png`});
   }
-  if(mode!=='grid' && mode!=='sum' && mode!=='fail' && mode!=='offline2' && await pg.$('#viewSwitch button[data-view="near"]')){ await pg.click('#viewSwitch button[data-view="near"]'); await pg.waitForTimeout(200); }
+  if(mode!=='grid' && mode!=='sum' && mode!=='report' && mode!=='fail' && mode!=='offline2' && await pg.$('#viewSwitch button[data-view="near"]')){ await pg.click('#viewSwitch button[data-view="near"]'); await pg.waitForTimeout(200); }
   if(mode==='accuracy'){ await pg.evaluate(()=>{const c=document.getElementById('accCard'); c.querySelector('details').open=true; c.scrollIntoView();}); await pg.waitForTimeout(300); console.log('acc summary:', await pg.textContent('#accSummary')); await pg.screenshot({path:`${OUT}/accuracy.png`}); await pg.evaluate(()=>window.scrollBy(0,650)); await pg.screenshot({path:`${OUT}/accuracy2.png`}); await pg.evaluate(()=>window.scrollBy(0,650)); await pg.screenshot({path:`${OUT}/accuracy3.png`}); }
   if(mode==='abouttab'){ await pg.click('#tabBar [data-tab="about"]'); await pg.waitForTimeout(900); console.log('about open:', await pg.evaluate(()=>document.querySelector('#aboutCard details').open), 'top:', await pg.evaluate(()=>Math.round(document.getElementById('aboutCard').getBoundingClientRect().top))); await pg.screenshot({path:`${OUT}/about-tab.png`}); }
   if(mode==='hint'){ const vis=()=>pg.evaluate(()=>getComputedStyle(document.getElementById('installHint')).display); console.log('hint shown:', await vis()); await pg.click('#installClose'); console.log('after X:', await vis()); await pg.reload(); await pg.waitForTimeout(1500); console.log('after reload:', await vis()); }
   if(mode==='about'){ await pg.evaluate(()=>{document.querySelector('#aboutCard details').open=true; document.getElementById('aboutCard').scrollIntoView();}); await pg.waitForTimeout(200); await pg.screenshot({path:`${OUT}/about.png`}); await pg.evaluate(()=>window.scrollBy(0,700)); await pg.screenshot({path:`${OUT}/about2.png`}); }
+  if(mode==='report'){
+    await pg.evaluate(()=>{ const h=document.getElementById('installHint'); if(h) h.hidden=true; });
+    await pg.click('#tabBar [data-tab="report"]'); await pg.waitForTimeout(700);
+    const info=()=>pg.evaluate(()=>({on:[...document.querySelectorAll('#tabBar .on')].map(b=>b.dataset.tab).join(), reportShown:!document.getElementById('viewReport').hidden, gridShown:getComputedStyle(document.getElementById('viewGrid')).display, navShown:getComputedStyle(document.querySelector('.sticky-nav')).display, size:getComputedStyle(document.querySelector('.rep-text')).fontSize, scripts:document.querySelectorAll('#viewReport script, #viewReport img[onerror], #viewReport [style]:not(#viewReport)').length, badLinks:[...document.querySelectorAll('#viewReport a')].filter(a=>/^javascript/i.test(a.getAttribute('href')||'')).length, emptyP:[...document.querySelectorAll('#viewReport .rep-text p')].filter(p=>!p.textContent.trim()).length, posted:document.querySelector('.rep-head .small').textContent, stake:document.getElementById('repStakeNote').textContent, chips:document.querySelectorAll('.rep-chip').length, sections:[...document.querySelectorAll('.rep-card h2')].map(h=>h.textContent).join('|'), overflow:document.documentElement.scrollWidth}));
+    console.log('open:', JSON.stringify(await info()));
+    await pg.screenshot({path:`${OUT}/report-1.png`});
+    await pg.click('#repBigger'); await pg.click('#repBigger');
+    console.log('bigger:', await pg.evaluate(()=>getComputedStyle(document.querySelector('.rep-text')).fontSize), 'saved:', await pg.evaluate(()=>JSON.parse(localStorage.getItem(Object.keys(localStorage).find(k=>k.includes('settings')))).reportSize));
+    await pg.evaluate(()=>window.scrollBy(0,700)); await pg.screenshot({path:`${OUT}/report-2.png`});
+    await pg.evaluate(()=>window.scrollBy(0,800)); await pg.screenshot({path:`${OUT}/report-3.png`});
+    await pg.click('#tabBar [data-tab="forecast"]'); await pg.waitForTimeout(300);
+    console.log('back to forecast:', JSON.stringify(await pg.evaluate(()=>({on:[...document.querySelectorAll('#tabBar .on')].map(b=>b.dataset.tab).join(), reportShown:!document.getElementById('viewReport').hidden, grid:getComputedStyle(document.getElementById('viewGrid')).display}))));
+    await pg.click('#tabBar [data-tab="report"]'); await pg.waitForTimeout(300);
+    console.log('reopen size kept:', await pg.evaluate(()=>getComputedStyle(document.querySelector('.rep-text')).fontSize));
+  }
   if(mode==='sum'){
     await pg.evaluate(()=>{ const h=document.getElementById('installHint'); if(h) h.hidden=true; document.getElementById('sumCard').scrollIntoView(); window.scrollBy(0,-260); });
     await pg.waitForTimeout(200);

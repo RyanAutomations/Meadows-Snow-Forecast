@@ -1,0 +1,16 @@
+{"data":{
+ "snow":{"snowZones":[
+  {"name":"Base Area","altitude":{"countryValue":5366},"snowQuality":"POWDER","snowTotalDepth":{"countryValue":57,"countryUnit":"INCH"},"freshSnowFallDepth12H":{"countryValue":5,"countryUnit":"INCH"},"freshSnowFallDepth24H":{"countryValue":20,"countryUnit":"INCH"},"freshSnowFallDepth48H":{"value":88.9,"unit":"CENTIMETER"},"freshSnowFallDepth7D":{"countryValue":74,"countryUnit":"INCH"},"snowFallDepthCompleteSeason":{"countryValue":104,"countryUnit":"INCH"},"lastModified":"2026-12-22T04:00:00.000-08:00"},
+  {"name":"Mid-Mountain","altitude":{"countryValue":6546},"snowTotalDepth":{"countryValue":77,"countryUnit":"INCH"},"freshSnowFallDepth12H":{"countryValue":14,"countryUnit":"INCH"},"freshSnowFallDepth24H":{"countryValue":19,"countryUnit":"INCH"},"freshSnowFallDepth48H":{"countryValue":34,"countryUnit":"INCH"},"freshSnowFallDepth7D":{"countryValue":76,"countryUnit":"INCH"},"snowFallDepthCompleteSeason":{"countryValue":103,"countryUnit":"INCH"}}]},
+ "resort":{"resortInfos":[
+  {"title":"Heather Canyon","data":[{"language":"en_US","data":"<p>Closed</p>"}]},
+  {"title":"Cascade","data":[{"language":"en_US","data":"<div class=\"x\"><div><p>Closed </p></div></div>"}]},
+  {"title":"Road Conditions","data":[{"language":"en_US","data":"<p class=\"MsoNormal\">TEST 5:09am: Chains required. See <a href=\"https://www.tripcheck.com/\">TripCheck</a>.</p>"}]},
+  {"title":"Surface Conditions","data":[{"language":"en_US","data":"<p>TEST surface text. Groomed runs are packed powder.</p>"}]},
+  {"title":"Useful Links","data":[{"language":"en_US","data":"<ul><li>skip me</li></ul>"}]},
+  {"title":"Avalanche Report","data":[{"language":"en_US","data":"<p>TEST avalanche notice.</p>"}]},
+  {"title":"Nordic Center","data":[{"language":"en_US","data":"<p><strong>TEST:</strong> Nordic text.</p>"}]}]},
+ "weather":{
+  "weatherSkyInfos":[{"type":"WEATHER_BULLETIN_OF_THE_DAY","title":"Today's Report","data":[{"language":"en_US","data":"<p>TEST short report. Open 9am-4pm today.</p>"}]}],
+  "weatherPreviews":[{"type":"WEATHER_OTHER","title":"Weather Report","data":[{"language":"en_US","data":"<p><strong>5:12AM: </strong>TEST long report first paragraph.</p>\n<p> </p>\n<p>Second paragraph <script>alert(1)</script><img src=x onerror=alert(2)> with <em style=\"color:red\">emphasis</em> and <a href=\"javascript:alert(3)\">bad link</a>.</p>"}]}]}
+}}

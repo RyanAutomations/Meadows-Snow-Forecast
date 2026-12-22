@@ -3,3 +3,4 @@ tests/output/
 package-lock.json
 .DS_Store
 Thumbs.db
+app/data/report.json
