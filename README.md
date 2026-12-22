@@ -40,6 +40,10 @@ Other modes and details: `ARCHITECTURE.md` section 15. Screenshots land in `test
 
 A GitHub Action (`.github/workflows/audit.yml`) runs every morning. It saves the day's forecast, pulls measured snow from SNOTEL, scores past forecasts, and writes `app/data/audit.json`, which the app shows in the "Forecast accuracy" card. To run it by hand: `node audit/audit.mjs` (Node 22). Tests: `node tests/audit.test.mjs`. Details in `ARCHITECTURE.md` section 18.
 
+## Mountain report
+
+The Report tab shows Mt. Hood Meadows' own morning conditions report. The Pages deploy workflow pulls it early each morning (`report/fetch-report.mjs`) and builds it into the site as `data/report.json`; it is not committed. Tests: `node tests/report.test.mjs` and `node tests/run.js report`. Details in `ARCHITECTURE.md` section 19.
+
 ## Data credits
 
 Open-Meteo.com (CC BY 4.0), NOAA National Weather Service, USDA NRCS SNOTEL.

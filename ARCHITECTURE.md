@@ -21,7 +21,9 @@ Meadows Snow Forecast/
 │   ├── app.js              Fetching, snow math, confidence, 7-day blocks, Ski Score, snowpack projection, rendering
 │   ├── grid.js             Grid view (loaded after app.js, uses its globals)
 │   ├── accuracy.js         Forecast accuracy card (reads data/audit.json)
+│   ├── report.js           Report tab (reads data/report.json, live snow stake)
 │   ├── data/audit.json     Audit report, written daily by the audit job
+│   ├── data/report.json    Mountain report, written at deploy time (not in git)
 │   ├── sw.js               Service worker (offline cache)
 │   ├── manifest.webmanifest
 │   ├── .nojekyll           Tells GitHub Pages not to run Jekyll
@@ -32,9 +34,12 @@ Meadows Snow Forecast/
 ├── tests/
 │   ├── run.js              Playwright harness: serves app/, mocks all APIs, iPhone viewport
 │   ├── mock.js             Mock API responses shaped like the real ones
-│   └── audit.test.mjs      Unit tests for the auditor
+│   ├── audit.test.mjs      Unit tests for the auditor
+│   ├── report.test.mjs     Unit tests for the report fetcher
+│   └── fixtures/report-api.json   Made-up feed sample (same shape as the real one)
 ├── docs/screenshots/       Reference screenshots (from mock data)
 ├── .github/workflows/      pages.yml (deploy), audit.yml (daily audit)
+├── report/fetch-report.mjs  Mountain report fetcher (runs in pages.yml)
 ├── deploy/                 Copies of both workflows (github-pages-workflow.yml, audit-workflow.yml)
 └── .gitignore
 ```
@@ -391,6 +396,8 @@ node tests/run.js fail       # all network down, no cache
 node tests/run.js offline2   # loads once, then offline with saved copy
 node tests/run.js accuracy   # Forecast accuracy card from app/data/audit.json
 node tests/audit.test.mjs    # auditor unit tests (no network)
+node tests/report.test.mjs   # report fetcher unit tests (no network)
+node tests/run.js report     # Report tab: open/close, sanitizer, text size saved, snow stake
 ```
 Screenshots go to `tests/output/` (not committed). The mocks are shaped from API docs; the live APIs have not been called from the build environment yet.
 
@@ -416,6 +423,29 @@ Files: `audit/audit.mjs`, `.github/workflows/audit.yml`, `app/accuracy.js`, outp
 **Exports for Node.** `app.js` exports `buildForecast, snowHour, confidenceScore, tierOf, RESORT, SNOTEL, DET_MODELS, fetchJSON, fetchDeterministic, fetchEnsemble, upperURL, omParams, localKey, toF, toIn, quantile, median, isNum, clamp`. The auditor sets a minimal `globalThis` so app.js loads without a DOM.
 
 **Known limits.** One station; depth gain undercounts new snowfall; Base zone only; rebuilt history has no ensemble input.
+
+## 19. Report tab and fetcher
+
+Files: `report/fetch-report.mjs`, `app/report.js`, `.github/workflows/pages.yml`, output `app/data/report.json` (git-ignored; built into each deploy).
+
+**Source.** The resort's site is a Next.js app that loads its conditions from its own JSON routes (found 2026-12-22 by watching the page's network calls):
+- `https://www.skihood.com/api/weather/report?includeResortInfo=true&includeSnowInfo=true`
+  - `data.weather.weatherSkyInfos[type=WEATHER_BULLETIN_OF_THE_DAY]`: short "Today's Report" (HTML)
+  - `data.weather.weatherPreviews[title="Weather Report"]`: the long narrative, starts with the post time ("5:12AM:")
+  - `data.resort.resortInfos[title=...]`: Surface Conditions, Road Conditions, Avalanche Report, Nordic Center, and terrain gates (Heather Canyon, Cascade, Vista, Private Reserve)
+  - `data.snow.snowZones[]`: Base Area and Mid-Mountain fresh snow 12H/24H/48H/7D, total depth, season (each with `countryValue` in inches)
+- `https://www.skihood.com/api/weather/webcam`: camera list; "Snowstake" `image` is a JPEG snapshot URL (hdrelay.com, 1920x1080).
+- The feed sends no CORS header, so the phone can't read it directly. The camera image loads fine as a plain `<img>`.
+
+**Fetcher** (`buildReport` is pure and tested). Fetches both routes (3 tries, 20 s timeout, identifying user agent), keeps only the fields above, adds `posted` (regex on the narrative's lead), `hash` (sha1 of the content, not the time) and `fetched`. On failure it copies the live `data/report.json` back with `stale: true` so other deploys never drop it. Outputs `deploy`: always true for push / workflow_run / manual runs; for scheduled runs only when `hash` differs from the live copy.
+
+**Schedule** (`pages.yml` cron, UTC): `40 12`, `10,25,40,55 13`, `10,40 14`, `10 15-23`. That is 4:40 to 6:40 AM then hourly to 3:10 PM in PST; one hour later in local time after the March clock change.
+
+**Client** (`report.js`). `openReport()` adds `body.report-mode` (CSS hides the sticky nav and every other child of `<main>`) and shows `#viewReport`; any other tab except Settings calls `closeReport()`. Feed HTML goes through an allowlist sanitizer (DOMParser; keeps p, strong, b, em, i, br, ul, ol, li, and a with http(s) href; drops script, style, iframe, img, form elements and every attribute; removes empty spacer paragraphs). Text size is `--rep-size` from `settings.reportSize` (default 20). Snow stake `src` = feed URL + `?t=<load time>`, renewed after 5 minutes, on Refresh, or when the app returns to the front.
+
+**Service worker.** Same-origin `/data/` files (report, audit) are network-first with cache fallback, so a new morning report shows on first open. hdrelay.com images are network-first; the last one is kept under the cache key `snowstake-last` for offline.
+
+**Known limits.** The feed is undocumented and can change without notice; the unit tests cover the shape seen on 2026-12-22, and the tab falls back to a "not available" card with a link. GitHub may start scheduled runs late or skip them under load.
 
 ## 17. Known risks and unverified items
 

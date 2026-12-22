@@ -76,7 +76,7 @@ Three views, switched with pills at the top of the screen:
 | `7-Day` | **7-Day Detail** | On-mountain and weekend prep: what to wear, which zone to ski, when storms hit | |
 | `Outlook` | **Extended Outlook** | Multi-week trip planning: storm cycles and snowpack trend to day 35 | |
 
-**Bottom tab bar** (fixed, safe-area aware): `Forecast` (back to the top of the current forecast view; from Outlook it goes to Grid), `Snowpack` (Outlook view, scrolled to the snowpack chart), `About` (opens the About Meadows Snow card and scrolls to it; replaced `Alerts` in v1.6.3, since NWS alerts already show as banners at the top), `Settings` (opens Settings).
+**Bottom tab bar** (fixed, safe-area aware): `Forecast` (back to the top of the current forecast view; from Outlook it goes to Grid), `Report` (Meadows' morning conditions report, section 20; added v1.9.0), `Snowpack` (Outlook view, scrolled to the snowpack chart), `About` (opens the About Meadows Snow card and scrolls to it; replaced `Alerts` in v1.6.3, since NWS alerts already show as banners at the top), `Settings` (opens Settings).
 
 Top of screen (sticky):
 1. Header: resort name, "Updated <time>" stamp, refresh button, settings button.
@@ -241,6 +241,18 @@ The app audits its own snow forecasts against measured snow and shows the result
 - **Score:** 0-100 per forecast (40% snow vs. no snow at 1", 30% inside range ±1", 30% amount). Ratings shown for days 1-3, 4-7, 8-15, for storm days only, by days ahead, and by confidence tier.
 - **UI:** collapsible "Forecast accuracy" card on every view. Collapsed line: "Days 1-3: X/100 · N days scored". Expanded: rating tiles, season totals, by-days-ahead table, confidence check, last 14 days, method and limits. Hidden when no audit data loads.
 - **Honesty rule:** the card states the limits (one station, depth gain undercounts snowfall, early history rebuilt from models). No accuracy claims elsewhere in the app.
+
+## 20. Report tab (v1.9.0)
+
+Owner's problem: each morning he reads the Mt. Hood Meadows conditions page and checks the snow stake camera, but the site is bright white, the text is small, and the text can't be zoomed on a phone.
+
+- **Content** (from the resort's own feed, pulled each morning): short "Today's report", live snow stake still, reported snow table (Base and Mid: 12 hr, 24 hr, 48 hr, 7 day, depth, season), the full weather report narrative, terrain gate status (Heather Canyon, Cascade, Vista, Private Reserve), Surface Conditions, Road Conditions, Avalanche Report, and Nordic Center (collapsed).
+- **Readability:** app's dark theme. Report text starts at 20 px; A- / A+ buttons step 16 / 18 / 20 / 23 / 26 / 30 px, saved on the device. Pinch-zoom works (the report is in the normal page, not a fixed overlay).
+- **Freshness:** header shows "Posted 5:12AM · pulled 6:10 AM today". If the copy is more than 20 hours old or the last pull failed, a note says it isn't this morning's report.
+- **Snow stake:** loaded live from the camera each time the tab opens (or after 5 minutes, or on Refresh). Tap for the full-size image. Offline, the last image seen is shown.
+- **Pull schedule:** about 4:40 AM to 6:40 AM every 15-30 minutes, then hourly to 3:10 PM (winter times; GitHub can run late). Only changed reports are deployed.
+- **Credit:** source line links to skihood.com. Only the latest report is served; nothing is archived in the repo.
+- The report's snow numbers are the resort's, shown as reported. They are not mixed into the forecast or the accuracy audit.
 
 ## 16. Out of scope (for now)
 

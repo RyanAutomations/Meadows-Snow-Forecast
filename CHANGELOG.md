@@ -4,6 +4,17 @@ Newest first. Each entry: what changed, why, and decisions made. Keep the "Next 
 
 ---
 
+## 1.9.0 (2026-12-22): Report tab
+
+- New **Report** tab (second in the bottom bar) with Mt. Hood Meadows' morning conditions report in the app's dark theme. Owner's problem: the resort's page is bright white, the text is small, and it can't be zoomed on a phone.
+  - Shows the short "Today's report", a live **snow stake** still (Refresh button, tap for full size), the resort's reported snow for Base and Mid, the full weather report, terrain gates, and Surface, Road, Avalanche and Nordic notes.
+  - Text starts at 20 px with A- / A+ (16 to 30 px, saved). Pinch-zoom works.
+  - Header shows when the resort posted it and when it was pulled; a note appears if the copy isn't from this morning.
+- Source: the JSON feed behind skihood.com/mountain-report (no key). The phone can't read it directly (no CORS), so `report/fetch-report.mjs` pulls it in the Pages deploy and writes `data/report.json` into the deployed site only. Nothing is archived in git.
+- `pages.yml` now also runs on a schedule: 4:40 to 6:40 AM every 15-30 minutes, then hourly to 3:10 PM (PST). Scheduled runs deploy only when the report changed. First live pull on 2026-12-22: report posted 7:09AM, 5,072 characters.
+- Service worker: `/data/` files are network-first (the accuracy card also gets fresh data on first open now); the last snow stake image is kept for offline.
+- Tests: `tests/report.test.mjs` (10, run before every deploy), UI mode `report` (sanitizer drops scripts and bad links, size saved, tab switching).
+
 ## 1.8.1 (2026-12-18): Snow total card moved up
 
 - The Snow total card is now the first card in the Grid, above the elevation chart. Owner's request.
@@ -142,6 +153,8 @@ Newest first. Each entry: what changed, why, and decisions made. Keep the "Next 
 
 ## Next steps / open items
 
+- [ ] Check after a few mornings that the first scheduled pull lands before the owner opens the app (about 6:30 AM); move the cron earlier if not.
+- [ ] If the resort changes its feed, the Report tab shows a "not available" card; update `buildReport` and the fixture.
 - [ ] Watch the storm-day ratings once real storms arrive; they matter more than the dry-day-heavy headline.
 - [ ] If the forecast keeps running high against SNOTEL, consider a second yardstick (Meadows' own snow report) before tuning the snow-to-water ratios.
 - [ ] Days 8-15 ratings start about Dec 18, once app snapshots are 8+ days old.
