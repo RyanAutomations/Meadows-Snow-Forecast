@@ -1,6 +1,6 @@
 {
- "generated": "2026-12-21T22:37:18.285Z",
- "today": "2026-12-21",
+ "generated": "2026-12-22T20:51:11.542Z",
+ "today": "2026-12-22",
  "seasonStart": "2026-11-01",
  "zone": "base",
  "zoneElevFt": 5366,
@@ -422,7 +422,9 @@
    "f7": 0.69
   }
  ],
- "snapshots": 11,
+ "snapshots": 12,
  "firstSnapshot": "2026-12-10",
- "notes": []
+ "notes": [
+  "SNOTEL actuals failed this run: fetch failed"
+ ]
 }
