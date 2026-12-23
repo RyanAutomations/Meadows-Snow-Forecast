@@ -4,6 +4,14 @@ Newest first. Each entry: what changed, why, and decisions made. Keep the "Next 
 
 ---
 
+## 1.10.0 (2026-12-23): Read the report aloud
+
+- **Listen** button on the Report tab reads the short report and the full weather narrative with the iPhone's built-in voice. Pause / Resume, Stop, and speed (0.9x to 1.3x, saved). The paragraph being read is highlighted and scrolled into view. Owner's request.
+- Times are read naturally ("5:12 AM", "9 AM to 4 PM"). Speech stops when you leave the tab.
+- Reopening the app no longer redraws the report if it hasn't changed (it used to, which would cut off speech).
+- Test mode `speak` (fake speech engine: order, pause, resume, speed, stop on leaving).
+- Found: GitHub's scheduler is running the report pulls hours late or not at all (2 of about 17 ran on 12/22, none by 6:26 AM on 12/23). Pulls themselves work. See open items.
+
 ## 1.9.0 (2026-12-22): Report tab
 
 - New **Report** tab (second in the bottom bar) with Mt. Hood Meadows' morning conditions report in the app's dark theme. Owner's problem: the resort's page is bright white, the text is small, and it can't be zoomed on a phone.
@@ -153,6 +161,7 @@ Newest first. Each entry: what changed, why, and decisions made. Keep the "Next 
 
 ## Next steps / open items
 
+- [ ] **Report timing:** GitHub cron is unreliable (hours late or skipped). Needs an on-time trigger; options sent to the owner 12/23.
 - [ ] Check after a few mornings that the first scheduled pull lands before the owner opens the app (about 6:30 AM); move the cron earlier if not.
 - [ ] If the resort changes its feed, the Report tab shows a "not available" card; update `buildReport` and the fixture.
 - [ ] Watch the storm-day ratings once real storms arrive; they matter more than the dry-day-heavy headline.

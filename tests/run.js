@@ -1,5 +1,5 @@
 // Offline UI test: serves ../app, intercepts every API call with mock data, drives an iPhone-size browser.
-// Usage: node tests/run.js <mode>   modes: report | sum | accuracy | abouttab | hint | about | grid | near | ski | ok | sp | override | badmodel | nosnotel | fail | offline2
+// Usage: node tests/run.js <mode>   modes: speak | report | sum | accuracy | abouttab | hint | about | grid | near | ski | ok | sp | override | badmodel | nosnotel | fail | offline2
 // Needs Playwright: npm i -D playwright && npx playwright install chromium
 let chromium;
 try { ({ chromium } = require('playwright')); } catch (e) { ({ chromium } = require('/opt/npm-tools/node_modules/playwright')); }
@@ -30,6 +30,16 @@ const srv=http.createServer((q,s)=>{ let p=decodeURIComponent(q.url.split('?')[0
     return route.abort();
   });
   await pg.route(/hdrelay\.com/, (route)=>route.fulfill({status:200,contentType:'image/png',body:fs.readFileSync(path.join(ROOT,'icons','icon-512.png'))}));
+  if(mode==='speak') await pg.addInitScript(()=>{
+    // Fake speech engine: records what would be said, finishes each sentence after 30 ms
+    const said=[]; window.__said=said; let cur=null, timer=null;
+    window.SpeechSynthesisUtterance=function(t){ this.text=t; };
+    const fake={ speaking:false, paused:false, getVoices:()=>[{name:'Samantha',lang:'en-US',localService:true},{name:'Ava (Premium)',lang:'en-US'}],
+      speak(u){ cur=u; said.push({t:u.text,rate:u.rate,voice:u.voice&&u.voice.name,at:performance.now()|0}); this.speaking=true; setTimeout(()=>u.onstart&&u.onstart(),5); const go=()=>{ timer=setTimeout(()=>{ if(fake.paused){ go(); return; } fake.speaking=false; u.onend&&u.onend(); },400); }; go(); },
+      cancel(){ clearTimeout(timer); if(cur&&cur.onerror) cur.onerror({error:'interrupted'}); cur=null; this.speaking=false; },
+      pause(){ this.paused=true; }, resume(){ this.paused=false; } };
+    Object.defineProperty(window,'speechSynthesis',{value:fake,configurable:true});
+  });
   await pg.goto('http://localhost:8765/'); await pg.waitForTimeout(2500);
   if(mode==='offline2'){ await pg.route(/open-meteo\.com|weather\.gov/, r=>r.abort()); await pg.reload(); await pg.waitForTimeout(2000); }
   await pg.screenshot({path:`${OUT}/shot-${mode}.png`,fullPage:false});
@@ -65,11 +75,28 @@ const srv=http.createServer((q,s)=>{ let p=decodeURIComponent(q.url.split('?')[0
     console.log('cleared:', await pg.textContent('#spStartSrc'));
     await pg.screenshot({path:`${OUT}/sp-override.png`});
   }
-  if(mode!=='grid' && mode!=='sum' && mode!=='report' && mode!=='fail' && mode!=='offline2' && await pg.$('#viewSwitch button[data-view="near"]')){ await pg.click('#viewSwitch button[data-view="near"]'); await pg.waitForTimeout(200); }
+  if(mode!=='grid' && mode!=='sum' && mode!=='report' && mode!=='speak' && mode!=='fail' && mode!=='offline2' && await pg.$('#viewSwitch button[data-view="near"]')){ await pg.click('#viewSwitch button[data-view="near"]'); await pg.waitForTimeout(200); }
   if(mode==='accuracy'){ await pg.evaluate(()=>{const c=document.getElementById('accCard'); c.querySelector('details').open=true; c.scrollIntoView();}); await pg.waitForTimeout(300); console.log('acc summary:', await pg.textContent('#accSummary')); await pg.screenshot({path:`${OUT}/accuracy.png`}); await pg.evaluate(()=>window.scrollBy(0,650)); await pg.screenshot({path:`${OUT}/accuracy2.png`}); await pg.evaluate(()=>window.scrollBy(0,650)); await pg.screenshot({path:`${OUT}/accuracy3.png`}); }
   if(mode==='abouttab'){ await pg.click('#tabBar [data-tab="about"]'); await pg.waitForTimeout(900); console.log('about open:', await pg.evaluate(()=>document.querySelector('#aboutCard details').open), 'top:', await pg.evaluate(()=>Math.round(document.getElementById('aboutCard').getBoundingClientRect().top))); await pg.screenshot({path:`${OUT}/about-tab.png`}); }
   if(mode==='hint'){ const vis=()=>pg.evaluate(()=>getComputedStyle(document.getElementById('installHint')).display); console.log('hint shown:', await vis()); await pg.click('#installClose'); console.log('after X:', await vis()); await pg.reload(); await pg.waitForTimeout(1500); console.log('after reload:', await vis()); }
   if(mode==='about'){ await pg.evaluate(()=>{document.querySelector('#aboutCard details').open=true; document.getElementById('aboutCard').scrollIntoView();}); await pg.waitForTimeout(200); await pg.screenshot({path:`${OUT}/about.png`}); await pg.evaluate(()=>window.scrollBy(0,700)); await pg.screenshot({path:`${OUT}/about2.png`}); }
+  if(mode==='speak'){
+    await pg.evaluate(()=>{ const h=document.getElementById('installHint'); if(h) h.hidden=true; });
+    await pg.click('#tabBar [data-tab="report"]'); await pg.waitForTimeout(500);
+    await pg.screenshot({path:`${OUT}/speak-0.png`});
+    await pg.click('#repListen'); await pg.waitForTimeout(60);
+    console.log('playing:', await pg.textContent('#repListen'), 'stop shown:', await pg.evaluate(()=>!document.getElementById('repStop').hidden));
+    await pg.waitForTimeout(500);
+    await pg.click('#repListen'); const n1=await pg.evaluate(()=>__said.length); await pg.screenshot({path:`${OUT}/speak-1.png`}); await pg.waitForTimeout(900);
+    console.log('paused:', await pg.textContent('#repListen'), 'no progress while paused:', n1===await pg.evaluate(()=>__said.length), 'highlighted:', await pg.evaluate(()=>document.querySelector('.rep-saying')?.textContent.slice(0,30)));
+    await pg.click('#repListen'); await pg.click('#repRate'); await pg.waitForTimeout(3500);
+    const said=await pg.evaluate(()=>__said);
+    console.log('said:', JSON.stringify(said.map(x=>x.at+' '+x.t.slice(0,18))));
+    console.log('voices:', [...new Set(said.map(x=>x.voice))].join(), 'rates:', [...new Set(said.map(x=>x.rate))].join(), 'rate btn:', await pg.textContent('#repRate'));
+    console.log('done:', await pg.textContent('#repListen'), 'highlight left:', await pg.evaluate(()=>document.querySelectorAll('.rep-saying').length));
+    await pg.click('#repListen'); await pg.waitForTimeout(20); await pg.click('#tabBar [data-tab="forecast"]'); await pg.waitForTimeout(100);
+    console.log('left tab -> stopped:', await pg.evaluate(()=>!SAY.on && !speechSynthesis.speaking));
+  }
   if(mode==='report'){
     await pg.evaluate(()=>{ const h=document.getElementById('installHint'); if(h) h.hidden=true; });
     await pg.click('#tabBar [data-tab="report"]'); await pg.waitForTimeout(700);

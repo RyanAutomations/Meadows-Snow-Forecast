@@ -64,7 +64,96 @@ function loadStake(force) {
   $('#repStakeLink').href = url;
 }
 
+// ---- Read aloud (v1.10.0): Web Speech API, built into iOS Safari. No network, no keys. ----
+const SAY = { on: false, paused: false, queue: [], idx: 0, rates: [0.9, 1, 1.15, 1.3] };
+const canSpeak = () => typeof window !== 'undefined' && 'speechSynthesis' in window && 'SpeechSynthesisUtterance' in window;
+const sayRate = () => (SAY.rates.includes(state.settings.reportRate) ? state.settings.reportRate : 1);
+
+// Make report shorthand sound right: "5:12AM:" -> "5:12 AM.", "9am-4pm" -> "9 AM to 4 PM"
+function speakable(t) {
+  return t
+    .replace(/(\d)(?::(\d\d))?\s*(a|p)\.?m\.?\b/gi, (m0, h, mm, ap) => `${h}${mm ? ':' + mm : ''} ${ap.toUpperCase()}M`)
+    .replace(/(\d(?::\d\d)? [AP]M)\s*[-\u2013]\s*(\d)/g, '$1 to $2')
+    .replace(/^(\d{1,2}:\d\d [AP]M):/, '$1.')
+    .replace(/\s+/g, ' ').trim();
+}
+function sentences(t) {
+  const out = []; let cur = '';
+  for (const part of t.split(/(?<=[.!?])\s+/)) {
+    if ((cur + ' ' + part).length > 240 && cur) { out.push(cur); cur = part; } else cur = cur ? `${cur} ${part}` : part;
+  }
+  if (cur) out.push(cur);
+  return out;
+}
+function pickVoice() {
+  const vs = speechSynthesis.getVoices().filter((v) => /^en[-_]US/i.test(v.lang));
+  return vs.find((v) => /premium/i.test(v.name)) || vs.find((v) => /enhanced/i.test(v.name))
+    || vs.find((v) => /^(Samantha|Ava|Allison|Susan|Zoe|Evan|Nathan|Tom)\b/.test(v.name)) || vs.find((v) => v.localService) || vs[0] || null;
+}
+function sayButtons() {
+  const go = $('#repListen'), stop = $('#repStop'), rate = $('#repRate');
+  if (!go) return;
+  go.querySelector('span').textContent = !SAY.on ? 'Listen' : SAY.paused ? 'Resume' : 'Pause';
+  go.querySelector('.ico-play').style.display = !SAY.on || SAY.paused ? '' : 'none';
+  go.querySelector('.ico-pause').style.display = SAY.on && !SAY.paused ? '' : 'none';
+  go.setAttribute('aria-pressed', String(SAY.on && !SAY.paused));
+  stop.hidden = !SAY.on;
+  rate.textContent = `${sayRate()}x`;
+}
+function sayMark(el) {
+  document.querySelectorAll('.rep-saying').forEach((x) => x.classList.remove('rep-saying'));
+  if (!el) return;
+  el.classList.add('rep-saying');
+  const r = el.getBoundingClientRect();
+  if (r.top < 70 || r.bottom > window.innerHeight - 90) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+}
+function sayStop() {
+  SAY.on = false; SAY.paused = false; SAY.queue = []; SAY.idx = 0;
+  if (canSpeak()) speechSynthesis.cancel();
+  sayMark(null); sayButtons();
+}
+function sayNext() {
+  if (!SAY.on) return;
+  if (SAY.idx >= SAY.queue.length) { sayStop(); return; }
+  const item = SAY.queue[SAY.idx];
+  const u = new SpeechSynthesisUtterance(item.text);
+  const v = pickVoice(); if (v) { u.voice = v; u.lang = v.lang; } else u.lang = 'en-US';
+  u.rate = sayRate();
+  u.onstart = () => sayMark(item.el);
+  u.onend = () => { if (SAY.on && SAY.queue[SAY.idx] === item) { SAY.idx++; sayNext(); } };
+  u.onerror = (e) => { if (e.error !== 'interrupted' && e.error !== 'canceled') { SAY.idx++; sayNext(); } };
+  speechSynthesis.speak(u);
+}
+// One utterance per sentence: keeps iOS from cutting off long text, and lets pause / speed changes land quickly.
+function sayStart() {
+  const els = [...document.querySelectorAll('#viewReport .rep-today p, #viewReport .rep-today, #viewReport .rep-narr p')]
+    .filter((el) => !el.querySelector('p') && el.textContent.trim());
+  SAY.queue = [];
+  els.forEach((el, i) => {
+    if (i === els.findIndex((x) => x.closest('.rep-narr'))) SAY.queue.push({ el, text: 'Weather report.' });
+    for (const t of sentences(speakable(el.textContent))) SAY.queue.push({ el, text: t });
+  });
+  if (!SAY.queue.length) return;
+  speechSynthesis.cancel();
+  SAY.on = true; SAY.paused = false; SAY.idx = 0;
+  sayButtons(); sayNext();
+}
+function sayToggle() {
+  if (!canSpeak()) return;
+  if (!SAY.on) { sayStart(); return; }
+  if (SAY.paused) { SAY.paused = false; speechSynthesis.resume(); } else { SAY.paused = true; speechSynthesis.pause(); }
+  sayButtons();
+}
+function sayCycleRate() {
+  const i = SAY.rates.indexOf(sayRate());
+  state.settings.reportRate = SAY.rates[(i + 1) % SAY.rates.length]; saveSettings();
+  // restart the current sentence at the new speed
+  if (SAY.on) { const at = SAY.idx; speechSynthesis.cancel(); SAY.paused = false; SAY.idx = at; setTimeout(sayNext, 60); }
+  sayButtons();
+}
+
 function renderReport() {
+  if (SAY.on) sayStop();
   const host = $('#reportBody');
   const r = REP.data;
   if (!host) return;
@@ -96,6 +185,11 @@ function renderReport() {
           <button id="repBigger" aria-label="Larger text">A<span>+</span></button>
         </div>
       </div>
+      ${canSpeak() && (r.today || r.report) ? `<div class="rep-say">
+        <button id="repListen" class="rep-say-go" aria-pressed="false"><svg class="ico-play" viewBox="0 0 24 24" width="20" height="20"><path d="M7 5v14l12-7z" fill="currentColor"/></svg><svg class="ico-pause" viewBox="0 0 24 24" width="20" height="20" style="display:none"><path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z" fill="currentColor"/></svg><span>Listen</span></button>
+        <button id="repStop" class="rep-btn" hidden aria-label="Stop reading">Stop</button>
+        <button id="repRate" class="rep-btn" aria-label="Reading speed">1x</button>
+      </div>` : ''}
       ${stale ? '<p class="rep-stale">This is not this morning\'s report. The newest copy could not be pulled yet.</p>' : ''}
       ${r.today ? `<div class="rep-text rep-today">${cleanHTML(r.today)}</div>` : ''}
     </section>
@@ -105,13 +199,19 @@ function renderReport() {
       <p class="small muted rep-note" id="repStakeNote"></p>
     </section>
     ${snowTbl ? `<section class="card rep-card"><h2>Reported snow</h2>${snowTbl}<p class="small muted rep-note">Numbers as reported by the resort. Not the same as this app's SNOTEL-based numbers.</p></section>` : ''}
-    ${r.report ? `<section class="card rep-card"><h2>Weather report</h2><div class="rep-text">${cleanHTML(r.report)}</div></section>` : ''}
+    ${r.report ? `<section class="card rep-card"><h2>Weather report</h2><div class="rep-text rep-narr">${cleanHTML(r.report)}</div></section>` : ''}
     ${terrain ? `<section class="card rep-card"><h2>Terrain gates</h2><div class="rep-chips">${terrain}</div></section>` : ''}
     ${sec}
     <p class="small muted rep-src">From Mt. Hood Meadows' conditions report. <a href="${esc(r.source)}" target="_blank" rel="noopener">Open on skihood.com</a>. Pinch to zoom, or use A- / A+.</p>`;
   $('#repSmaller').addEventListener('click', () => setRepSize(-1));
   $('#repBigger').addEventListener('click', () => setRepSize(1));
   $('#repStakeRefresh').addEventListener('click', () => loadStake(true));
+  if ($('#repListen')) {
+    $('#repListen').addEventListener('click', sayToggle);
+    $('#repStop').addEventListener('click', sayStop);
+    $('#repRate').addEventListener('click', sayCycleRate);
+    sayButtons();
+  }
   setRepSize(0);
   loadStake(false);
 }
@@ -120,7 +220,10 @@ async function loadReport() {
   try {
     const res = await fetch('data/report.json', { cache: 'no-cache' });
     if (!res.ok) throw new Error('HTTP ' + res.status);
-    REP.data = await res.json();
+    const next = await res.json();
+    const same = REP.data && next && REP.data.hash === next.hash && REP.data.fetched === next.fetched;
+    REP.data = next;
+    if (same && REP.loaded) return;
   } catch (e) { /* keep what we had */ }
   REP.loaded = true;
   if (REP.open) renderReport();
@@ -138,6 +241,7 @@ function openReport() {
 function closeReport() {
   if (!REP.open) return;
   REP.open = false;
+  sayStop();
   document.body.classList.remove('report-mode');
   $('#viewReport').hidden = true;
   document.querySelectorAll('#tabBar [data-tab]').forEach((b) => b.classList.toggle('on', b.dataset.tab === 'forecast'));

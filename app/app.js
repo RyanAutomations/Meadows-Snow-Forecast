@@ -2,7 +2,7 @@
 /* Meadows Snow: elevation-split snowfall forecast to 35 days.
    Data: Open-Meteo (forecast + ensemble APIs, CC BY 4.0) and NOAA NWS (api.weather.gov). */
 
-const APP_VERSION = '1.9.0';
+const APP_VERSION = '1.10.0';
 
 // ---------- Resort config (add more resorts here later) ----------
 const RESORT = {
@@ -53,7 +53,7 @@ const GRID_DAYS = 30;
 const FIRST_CHAIR_HOUR = 9;          // snow from 6 PM the night before to 9 AM counts as "by first chair"
 
 const LS = { cache: 'sf.cache.v1', settings: 'sf.settings.v1', point: 'sf.nwspoint.v1', hint: 'sf.hint.v1' };
-const DEFAULT_SETTINGS = { zone: 'mid', windAmber: 35, windRed: 50, view: 'grid', spZoom: 'fit', depthOverride: null, compare: false, blockHrs: 6, reportSize: 20 };
+const DEFAULT_SETTINGS = { zone: 'mid', windAmber: 35, windRed: 50, view: 'grid', spZoom: 'fit', depthOverride: null, compare: false, blockHrs: 6, reportSize: 20, reportRate: 1 };
 
 // ---------- Small utils ----------
 const $ = (s) => document.querySelector(s);
