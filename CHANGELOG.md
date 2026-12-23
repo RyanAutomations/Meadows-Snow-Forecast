@@ -10,7 +10,9 @@ Newest first. Each entry: what changed, why, and decisions made. Keep the "Next 
 - Times are read naturally ("5:12 AM", "9 AM to 4 PM"). Speech stops when you leave the tab.
 - Reopening the app no longer redraws the report if it hasn't changed (it used to, which would cut off speech).
 - Test mode `speak` (fake speech engine: order, pause, resume, speed, stop on leaving).
-- Found: GitHub's scheduler is running the report pulls hours late or not at all (2 of about 17 ran on 12/22, none by 6:26 AM on 12/23). Pulls themselves work. See open items.
+- Found: GitHub's scheduler is running the report pulls hours late or not at all (2 of about 17 ran on 12/22, none by 6:26 AM on 12/23). Pulls themselves work.
+- Decision (owner): trigger the pull from a free outside cron (cron-job.org, every 15 minutes 4:00 AM to 3:45 PM Pacific) through GitHub's workflow-dispatch API with a token limited to this repo. GitHub's cron stays as a backup. `workflow_dispatch` now has a `force` input; runs without it deploy only when the report changed.
+- `deploy-pages` is retried once after 45 s; it failed with "Fetching artifact metadata failed" on 12/22 and 12/23 while GitHub reported no incident.
 
 ## 1.9.0 (2026-12-22): Report tab
 
@@ -161,7 +163,7 @@ Newest first. Each entry: what changed, why, and decisions made. Keep the "Next 
 
 ## Next steps / open items
 
-- [ ] **Report timing:** GitHub cron is unreliable (hours late or skipped). Needs an on-time trigger; options sent to the owner 12/23.
+- [ ] **Report timing:** confirm the cron-job.org job shows HTTP 204 and the Report tab says "pulled" before 5:30 AM on the next few mornings. The GitHub token expires; set a reminder to renew it.
 - [ ] Check after a few mornings that the first scheduled pull lands before the owner opens the app (about 6:30 AM); move the cron earlier if not.
 - [ ] If the resort changes its feed, the Report tab shows a "not available" card; update `buildReport` and the fixture.
 - [ ] Watch the storm-day ratings once real storms arrive; they matter more than the dry-day-heavy headline.

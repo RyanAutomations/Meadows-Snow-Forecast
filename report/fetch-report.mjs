@@ -92,7 +92,8 @@ function setOutput(k, v) {
 async function main() {
   const outPath = new URL('../app/data/report.json', import.meta.url);
   mkdirSync(new URL('../app/data/', import.meta.url), { recursive: true });
-  const scheduled = process.env.EVENT === 'schedule';
+  // Timed triggers (GitHub cron, or the outside cron via workflow_dispatch without force) deploy only on change
+  const scheduled = process.env.EVENT === 'schedule' || (process.env.EVENT === 'workflow_dispatch' && process.env.FORCE !== 'true');
   let prev = null;
   try { prev = await getJSON(`${SRC.live}?t=${Date.now()}`, 1); } catch (e) { console.log('no live report yet:', e.message); }
 

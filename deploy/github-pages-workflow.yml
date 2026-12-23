@@ -8,14 +8,20 @@ on:
     workflows: ["Forecast audit"]
     types: [completed]
   schedule:
-    # Mountain report pulls (UTC). In winter (PST) these are 4:40, 5:10, 5:25, 5:40, 5:55, 6:10, 6:40 AM,
-    # then hourly 7:10 AM to 3:10 PM. GitHub can start scheduled runs 5-20 minutes late.
-    # A scheduled run only deploys when the report changed.
+    # Backup mountain report pulls (UTC). GitHub's scheduler often runs hours late or skips runs,
+    # so the on-time trigger is the outside cron above. A scheduled run only deploys when the report changed.
     - cron: '40 12 * * *'
     - cron: '10,25,40,55 13 * * *'
     - cron: '10,40 14 * * *'
     - cron: '10 15-23 * * *'
+  # Also started by an outside cron (cron-job.org, every 15 min 4 AM-3:45 PM Pacific) through the REST API.
+  # Those runs pass no inputs, so they deploy only when the report changed. Manual runs: tick "force".
   workflow_dispatch:
+    inputs:
+      force:
+        description: Deploy even if the report has not changed
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -41,6 +47,7 @@ jobs:
         id: report
         env:
           EVENT: ${{ github.event_name }}
+          FORCE: ${{ inputs.force }}
         run: node tests/report.test.mjs && node report/fetch-report.mjs
       - uses: actions/configure-pages@v5
         if: steps.report.outputs.deploy == 'true'

@@ -251,7 +251,7 @@ Owner's problem: each morning he reads the Mt. Hood Meadows conditions page and 
 - **Read aloud** (v1.10.0): a Listen button under the header reads the short report, then "Weather report", then the full narrative, using the phone's built-in voice (prefers an enhanced US English voice). Listen / Pause / Resume, Stop, and a speed button (0.9x, 1x, 1.15x, 1.3x, saved). The paragraph being read is highlighted and kept on screen. Report shorthand is read naturally ("5:12AM:" as "5:12 AM", "9am-4pm" as "9 AM to 4 PM"). Leaving the tab stops it. Hidden if the browser has no speech support.
 - **Freshness:** header shows "Posted 5:12AM · pulled 6:10 AM today". If the copy is more than 20 hours old or the last pull failed, a note says it isn't this morning's report.
 - **Snow stake:** loaded live from the camera each time the tab opens (or after 5 minutes, or on Refresh). Tap for the full-size image. Offline, the last image seen is shown.
-- **Pull schedule:** about 4:40 AM to 6:40 AM every 15-30 minutes, then hourly to 3:10 PM (winter times; GitHub can run late). Only changed reports are deployed.
+- **Pull schedule:** every 15 minutes from 4:00 AM to 3:45 PM Pacific, started by an outside free cron (cron-job.org), with GitHub's scheduler as a backup. Only changed reports are deployed, usually within 2 minutes of the pull.
 - **Credit:** source line links to skihood.com. Only the latest report is served; nothing is archived in the repo.
 - The report's snow numbers are the resort's, shown as reported. They are not mixed into the forecast or the accuracy audit.
 
