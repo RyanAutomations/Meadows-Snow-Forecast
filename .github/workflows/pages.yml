@@ -24,7 +24,7 @@ on:
         default: false
 
 permissions:
-  contents: read
+  contents: write   # parking log commits
   pages: write
   id-token: write
 
@@ -49,20 +49,34 @@ jobs:
           EVENT: ${{ github.event_name }}
           FORCE: ${{ inputs.force }}
         run: node tests/report.test.mjs && node report/fetch-report.mjs
+      - name: Pull parking lot status
+        id: parking
+        run: node tests/parking.test.mjs && node parking/parking.mjs
+      - name: Save parking log
+        if: steps.parking.outputs.parking_changed == 'true'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add parking/data/log.json
+          git commit -m "Parking log $(TZ=America/Los_Angeles date '+%Y-%m-%d %H:%M') [skip ci]"
+          for i in 1 2 3; do git pull --rebase -q origin main && git push -q origin HEAD:main && break; sleep 5; done
+      - name: Decide
+        id: go
+        run: echo "deploy=${{ steps.report.outputs.deploy == 'true' || steps.parking.outputs.parking_changed == 'true' }}" >> "$GITHUB_OUTPUT"
       - uses: actions/configure-pages@v5
-        if: steps.report.outputs.deploy == 'true'
+        if: steps.go.outputs.deploy == 'true'
       - uses: actions/upload-pages-artifact@v3
-        if: steps.report.outputs.deploy == 'true'
+        if: steps.go.outputs.deploy == 'true'
         with:
           path: app
       - id: deployment
-        if: steps.report.outputs.deploy == 'true'
+        if: steps.go.outputs.deploy == 'true'
         continue-on-error: true
         uses: actions/deploy-pages@v4
       # deploy-pages sometimes fails with "Fetching artifact metadata failed" (seen 12/22 and 12/23); wait and try again
       - name: Wait before retry
-        if: steps.report.outputs.deploy == 'true' && steps.deployment.outcome == 'failure'
+        if: steps.go.outputs.deploy == 'true' && steps.deployment.outcome == 'failure'
         run: sleep 45
       - id: deployment2
-        if: steps.report.outputs.deploy == 'true' && steps.deployment.outcome == 'failure'
+        if: steps.go.outputs.deploy == 'true' && steps.deployment.outcome == 'failure'
         uses: actions/deploy-pages@v4

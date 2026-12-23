@@ -403,12 +403,12 @@ dialog.sheet { margin: auto auto 0; width: min(100vw, 448px); border-radius: 18p
 /* Bottom tab bar */
 .tabbar {
   position: fixed; left: 0; right: 0; bottom: 0; z-index: 20;
-  display: grid; grid-template-columns: repeat(5, 1fr); max-width: 448px; margin: 0 auto;
+  display: grid; grid-template-columns: repeat(6, 1fr); max-width: 448px; margin: 0 auto;
   padding: 6px 8px calc(6px + var(--safe-bot)); background: rgba(8, 12, 22, 0.96);
   border-top: 1px solid var(--line); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
 }
 .tabbar button {
-  border: 0; background: none; color: var(--muted); font: inherit; font-size: 11px; font-weight: 600;
+  border: 0; background: none; color: var(--muted); font: inherit; font-size: 10.5px; min-width: 0; padding: 0; font-weight: 600;
   display: flex; flex-direction: column; align-items: center; gap: 2px; min-height: 48px; justify-content: center;
 }
 .tabbar button.on { color: var(--text); }
@@ -545,7 +545,8 @@ dialog.sheet { margin: auto auto 0; width: min(100vw, 448px); border-radius: 18p
 .st-note { margin: 6px 2px 0; }
 
 /* Report tab */
-body.report-mode .sticky-nav, body.report-mode main > :not(#viewReport) { display: none !important; }
+body.report-mode .sticky-nav, body.report-mode main > :not(#viewReport),
+body.parking-mode .sticky-nav, body.parking-mode main > :not(#viewParking) { display: none !important; }
 .report { --rep-size: 20px; }
 .rep-card { padding: 14px 14px 12px; }
 .rep-card h2 { margin: 0 0 8px; font-size: 13px; text-transform: uppercase; letter-spacing: 0.5px; color: var(--snow); }
@@ -585,3 +586,36 @@ body.report-mode .sticky-nav, body.report-mode main > :not(#viewReport) { displa
 .rep-say-go[aria-pressed="true"] { background: #cfe9ff; }
 .rep-say .rep-btn { min-height: 48px; min-width: 56px; font-size: 15px; }
 .rep-saying { background: rgba(125, 211, 252, 0.12); box-shadow: -8px 0 0 rgba(125, 211, 252, 0.12), 8px 0 0 rgba(125, 211, 252, 0.12); border-radius: 6px; }
+
+/* Parking tab */
+.pk-h { font-size: 18px !important; text-transform: none !important; letter-spacing: 0 !important; color: var(--text) !important; }
+.pk-now { display: flex; flex-direction: column; }
+.pk-row { display: grid; grid-template-columns: 12px 1fr auto; grid-template-areas: "d n c" ". s s" ". m m"; column-gap: 10px; align-items: center; padding: 9px 0; border-top: 1px solid var(--line); }
+.pk-row:first-child { border-top: 0; }
+.pk-dot { grid-area: d; width: 10px; height: 10px; border-radius: 50%; }
+.pk-name { grid-area: n; font-size: 18px; font-weight: 700; }
+.pk-chip { grid-area: c; font-size: 14px; font-weight: 800; padding: 5px 12px; border-radius: 999px; background: var(--card2); color: var(--muted); }
+.pk-chip.open { color: #86efac; background: rgba(34, 197, 94, 0.14); }
+.pk-chip.full { color: #fca5a5; background: rgba(239, 68, 68, 0.18); }
+.pk-since { grid-area: s; }
+.pk-msg { grid-area: m; color: #fcd9a0; }
+.pk-chart { width: 100%; height: auto; display: block; margin-top: 2px; }
+.pk-grid { stroke: var(--line); stroke-width: 1; }
+.pk-we { fill: rgba(148, 163, 184, 0.07); }
+.pk-ax { fill: var(--muted); font-size: 10.5px; font-family: inherit; }
+.pk-dn { font-size: 9.5px; }
+.pk-nd { font-size: 16px; }
+.pk-none { fill: none; stroke: #64748b; stroke-width: 1.5; }
+.pk-legend { display: flex; flex-wrap: wrap; gap: 6px 14px; margin: 6px 2px 0; font-size: 13px; color: #c3cfe2; }
+.pk-legend i { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 5px; vertical-align: -1px; }
+.pk-legend .pk-none-i { border: 1.5px solid #64748b; box-sizing: border-box; }
+.pk-stats { margin: 10px 0 0; padding: 0; list-style: none; font-size: 14px; color: #d4dbe8; }
+.pk-stats li { padding: 3px 0; }
+.pk-table { width: 100%; border-collapse: collapse; font-size: 14px; font-variant-numeric: tabular-nums; }
+.pk-table th { text-align: right; color: var(--muted); font-weight: 600; font-size: 12px; padding: 4px 3px 6px; }
+.pk-table td { text-align: right; padding: 7px 3px; border-top: 1px solid var(--line); vertical-align: top; }
+.pk-table th:first-child, .pk-table td:first-child { text-align: left; white-space: nowrap; color: #c3cfe2; }
+.pk-table small { display: block; color: var(--muted); font-size: 11px; }
+.pk-untracked td { color: #475569 !important; }
+.pk-table td b, .pk-table small { white-space: nowrap; }
+.pk-table td { padding-left: 2px; padding-right: 2px; font-size: 13.5px; }

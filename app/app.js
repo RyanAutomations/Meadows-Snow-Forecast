@@ -2,7 +2,7 @@
 /* Meadows Snow: elevation-split snowfall forecast to 35 days.
    Data: Open-Meteo (forecast + ensemble APIs, CC BY 4.0) and NOAA NWS (api.weather.gov). */
 
-const APP_VERSION = '1.10.0';
+const APP_VERSION = '1.11.0';
 
 // ---------- Resort config (add more resorts here later) ----------
 const RESORT = {
@@ -1647,8 +1647,9 @@ function initDepthDialog() {
 function initTabBar() {
   document.querySelectorAll('#tabBar [data-tab]').forEach((b) => b.addEventListener('click', () => {
     const t = b.dataset.tab;
-    if (t === 'report') { openReport(); return; }
-    if (t !== 'settings') closeReport();
+    if (t === 'report') { closeParking(); openReport(); return; }
+    if (t === 'parking') { closeReport(); openParking(); return; }
+    if (t !== 'settings') { closeReport(); closeParking(); }
     const go = (view, after) => {
       if (state.settings.view !== view) { state.settings.view = view; saveSettings(); renderViewSwitch(); renderZoneTabs(); render(); }
       setTimeout(after, 30);
@@ -1676,8 +1677,8 @@ function renderViewSwitch() {
   $('#viewGrid').hidden = v !== 'grid';
   $('#viewNear').hidden = v !== 'near';
   $('#viewExtended').hidden = v !== 'extended';
-  const reportOpen = typeof REP !== 'undefined' && REP.open;
-  document.querySelectorAll('#tabBar [data-tab]').forEach((b) => b.classList.toggle('on', b.dataset.tab === (reportOpen ? 'report' : 'forecast')));
+  const open = typeof REP !== 'undefined' && REP.open ? 'report' : typeof PK !== 'undefined' && PK.open ? 'parking' : 'forecast';
+  document.querySelectorAll('#tabBar [data-tab]').forEach((b) => b.classList.toggle('on', b.dataset.tab === open));
 }
 function initViewSwitch() {
   document.querySelectorAll('#viewSwitch button').forEach((b) => b.addEventListener('click', () => {

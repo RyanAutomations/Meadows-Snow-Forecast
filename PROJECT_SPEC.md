@@ -76,7 +76,7 @@ Three views, switched with pills at the top of the screen:
 | `7-Day` | **7-Day Detail** | On-mountain and weekend prep: what to wear, which zone to ski, when storms hit | |
 | `Outlook` | **Extended Outlook** | Multi-week trip planning: storm cycles and snowpack trend to day 35 | |
 
-**Bottom tab bar** (fixed, safe-area aware): `Forecast` (back to the top of the current forecast view; from Outlook it goes to Grid), `Report` (Meadows' morning conditions report, section 20; added v1.9.0), `Snowpack` (Outlook view, scrolled to the snowpack chart), `About` (opens the About Meadows Snow card and scrolls to it; replaced `Alerts` in v1.6.3, since NWS alerts already show as banners at the top), `Settings` (opens Settings).
+**Bottom tab bar** (fixed, safe-area aware): `Forecast` (back to the top of the current forecast view; from Outlook it goes to Grid), `Report` (Meadows' morning conditions report, section 20; added v1.9.0), `Parking` (lot status and fill times, section 21; added v1.11.0), `Snowpack` (Outlook view, scrolled to the snowpack chart), `About` (opens the About Meadows Snow card and scrolls to it; replaced `Alerts` in v1.6.3, since NWS alerts already show as banners at the top), `Settings` (opens Settings).
 
 Top of screen (sticky):
 1. Header: resort name, "Updated <time>" stamp, refresh button, settings button.
@@ -254,6 +254,17 @@ Owner's problem: each morning he reads the Mt. Hood Meadows conditions page and 
 - **Pull schedule:** every 15 minutes from 4:00 AM to 3:45 PM Pacific, started by an outside free cron (cron-job.org), with GitHub's scheduler as a backup. Only changed reports are deployed, usually within 2 minutes of the pull.
 - **Credit:** source line links to skihood.com. Only the latest report is served; nothing is archived in the repo.
 - The report's snow numbers are the resort's, shown as reported. They are not mixed into the forecast or the accuracy audit.
+
+## 21. Parking tab (v1.11.0)
+
+Owner's question: when does the main lot fill, and is it trending earlier? Lots: Main, Sunrise, Hood River Meadows (HRM), Twilight (plus Nordic in the current list).
+
+- **Lots right now:** each lot's status (Open, Full, Standby) with the time it changed ("since 9:42 AM"), and any note the resort posts. "Checked" time at top.
+- **When lots filled, last 14 days:** dot chart. One column per day (weekends shaded), time of day down the side with earlier at the top, one colored dot per lot that filled. A hollow dot means no lot filled that day; a small dot means the app wasn't logging yet.
+- **Trend lines:** per lot, "filled N of M days · avg 9:54 AM · earliest 8:40 AM".
+- **Day by day table:** newest first; fill time per lot and when it reopened.
+- **History:** the resort only publishes current status, so the app logs every change, starting 2026-12-23. The 14-day view fills in over two weeks.
+- **What counts as full:** the resort marks the lot Closed between 5 AM and 7 PM, or posts a note containing "full". Not yet confirmed against a real fill (as of 2026-12-23); check the log after the first one.
 
 ## 16. Out of scope (for now)
 

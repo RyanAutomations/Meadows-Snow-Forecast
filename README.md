@@ -44,6 +44,10 @@ A GitHub Action (`.github/workflows/audit.yml`) runs every morning. It saves the
 
 The Report tab shows Mt. Hood Meadows' own morning conditions report. The Pages deploy workflow pulls it early each morning (`report/fetch-report.mjs`) and builds it into the site as `data/report.json`; it is not committed. Tests: `node tests/report.test.mjs` and `node tests/run.js report`. Details in `ARCHITECTURE.md` section 19.
 
+## Parking log
+
+The Parking tab shows each lot's status and when lots filled over the last 14 days. The resort only publishes current status, so the deploy workflow (`parking/parking.mjs`) logs every change to `parking/data/log.json` and commits it. Tests: `node tests/parking.test.mjs`, and `node tests/fixtures/make-parking.mjs && node tests/run.js parking`. Details in `ARCHITECTURE.md` section 20.
+
 ## Data credits
 
 Open-Meteo.com (CC BY 4.0), NOAA National Weather Service, USDA NRCS SNOTEL.

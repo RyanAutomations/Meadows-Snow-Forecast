@@ -22,8 +22,10 @@ Meadows Snow Forecast/
 │   ├── grid.js             Grid view (loaded after app.js, uses its globals)
 │   ├── accuracy.js         Forecast accuracy card (reads data/audit.json)
 │   ├── report.js           Report tab (reads data/report.json, live snow stake)
+│   ├── parking.js          Parking tab (reads data/parking.json)
 │   ├── data/audit.json     Audit report, written daily by the audit job
 │   ├── data/report.json    Mountain report, written at deploy time (not in git)
+│   ├── data/parking.json   Parking summary, written at deploy time (not in git)
 │   ├── sw.js               Service worker (offline cache)
 │   ├── manifest.webmanifest
 │   ├── .nojekyll           Tells GitHub Pages not to run Jekyll
@@ -40,6 +42,8 @@ Meadows Snow Forecast/
 ├── docs/screenshots/       Reference screenshots (from mock data)
 ├── .github/workflows/      pages.yml (deploy), audit.yml (daily audit)
 ├── report/fetch-report.mjs  Mountain report fetcher (runs in pages.yml)
+├── parking/parking.mjs     Parking poller (runs in pages.yml)
+│   └── data/log.json       Every lot status change seen (committed by the workflow)
 ├── deploy/                 Copies of both workflows (github-pages-workflow.yml, audit-workflow.yml)
 └── .gitignore
 ```
@@ -397,6 +401,8 @@ node tests/run.js offline2   # loads once, then offline with saved copy
 node tests/run.js accuracy   # Forecast accuracy card from app/data/audit.json
 node tests/audit.test.mjs    # auditor unit tests (no network)
 node tests/report.test.mjs   # report fetcher unit tests (no network)
+node tests/parking.test.mjs  # parking log unit tests (no network)
+node tests/fixtures/make-parking.mjs && node tests/run.js parking   # Parking tab with 10 made-up days
 node tests/run.js report     # Report tab: open/close, sanitizer, text size saved, snow stake
 ```
 Screenshots go to `tests/output/` (not committed). The mocks are shaped from API docs; the live APIs have not been called from the build environment yet.
@@ -450,6 +456,20 @@ Files: `report/fetch-report.mjs`, `app/report.js`, `.github/workflows/pages.yml`
 **Service worker.** Same-origin `/data/` files (report, audit) are network-first with cache fallback, so a new morning report shows on first open. hdrelay.com images are network-first; the last one is kept under the cache key `snowstake-last` for offline.
 
 **Known limits.** The feed is undocumented and can change without notice; the unit tests cover the shape seen on 2026-12-22, and the tab falls back to a "not available" card with a link. GitHub may start scheduled runs late or skip them under load.
+
+## 20. Parking tab and poller
+
+Files: `parking/parking.mjs`, `parking/data/log.json` (committed), `app/parking.js`, output `app/data/parking.json` (git-ignored, built into each deploy).
+
+**Source.** `https://www.skihood.com/api/weather/poi?include=Parking%20Lots` (same site feed as the report; no key, no CORS). `data[0].others[]` per lot: `name` (Main Lot, Nordic Lot, Hood River Meadows Lot, Sunrise Lot, Twilight Lot), `openingStatus` (`OPEN`, `FORECAST` shown as "Standby" on the site, `CLOSED`), `custom_status` (1 open, 2 standby seen), `lastModified` (time of the last change, Pacific offset), `messagePoi` (note, empty so far). No history in the feed.
+
+**Log.** Each poll calls `updateLog()`: for each lot, append `{key, status, cs, msg, at, seen}` when status, note or `lastModified` differ from that lot's last event. `at` = the feed's `lastModified`, so a poll that runs late still records the minute the lot changed. Kept 60 days (plus each lot's latest event). Committed by the workflow as `Parking log <time> [skip ci]` only when it changed; `[skip ci]` stops the commit from triggering another deploy.
+
+**Summary** (`summarize()`): last 14 local days (America/Los_Angeles). Per day and lot: `filled` = first event that day that is full (`CLOSED`, or a note matching /full/i) between 05:00 and 19:00; `reopened` = first non-full event after it. Days before the first logged poll are `tracked: false`. `stats` per lot over tracked days: days filled, average and earliest fill time. `current` = live feed status when the poll worked, else the last logged event.
+
+**Deploy.** `pages.yml` runs the parking poll right after the report pull, on every trigger. Deploys when the report changed or the parking log changed.
+
+**Assumption to confirm.** A filled lot shows as `CLOSED` during the day. Not seen yet as of 2026-12-23; if the resort uses a note or a different `custom_status` instead, adjust `isFull()`.
 
 ## 17. Known risks and unverified items
 

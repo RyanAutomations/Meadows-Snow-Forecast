@@ -1,5 +1,5 @@
 // Offline UI test: serves ../app, intercepts every API call with mock data, drives an iPhone-size browser.
-// Usage: node tests/run.js <mode>   modes: speak | report | sum | accuracy | abouttab | hint | about | grid | near | ski | ok | sp | override | badmodel | nosnotel | fail | offline2
+// Usage: node tests/run.js <mode>   modes: parking | speak | report | sum | accuracy | abouttab | hint | about | grid | near | ski | ok | sp | override | badmodel | nosnotel | fail | offline2
 // Needs Playwright: npm i -D playwright && npx playwright install chromium
 let chromium;
 try { ({ chromium } = require('playwright')); } catch (e) { ({ chromium } = require('/opt/npm-tools/node_modules/playwright')); }
@@ -75,11 +75,22 @@ const srv=http.createServer((q,s)=>{ let p=decodeURIComponent(q.url.split('?')[0
     console.log('cleared:', await pg.textContent('#spStartSrc'));
     await pg.screenshot({path:`${OUT}/sp-override.png`});
   }
-  if(mode!=='grid' && mode!=='sum' && mode!=='report' && mode!=='speak' && mode!=='fail' && mode!=='offline2' && await pg.$('#viewSwitch button[data-view="near"]')){ await pg.click('#viewSwitch button[data-view="near"]'); await pg.waitForTimeout(200); }
+  if(mode!=='grid' && mode!=='sum' && mode!=='report' && mode!=='speak' && mode!=='parking' && mode!=='fail' && mode!=='offline2' && await pg.$('#viewSwitch button[data-view="near"]')){ await pg.click('#viewSwitch button[data-view="near"]'); await pg.waitForTimeout(200); }
   if(mode==='accuracy'){ await pg.evaluate(()=>{const c=document.getElementById('accCard'); c.querySelector('details').open=true; c.scrollIntoView();}); await pg.waitForTimeout(300); console.log('acc summary:', await pg.textContent('#accSummary')); await pg.screenshot({path:`${OUT}/accuracy.png`}); await pg.evaluate(()=>window.scrollBy(0,650)); await pg.screenshot({path:`${OUT}/accuracy2.png`}); await pg.evaluate(()=>window.scrollBy(0,650)); await pg.screenshot({path:`${OUT}/accuracy3.png`}); }
   if(mode==='abouttab'){ await pg.click('#tabBar [data-tab="about"]'); await pg.waitForTimeout(900); console.log('about open:', await pg.evaluate(()=>document.querySelector('#aboutCard details').open), 'top:', await pg.evaluate(()=>Math.round(document.getElementById('aboutCard').getBoundingClientRect().top))); await pg.screenshot({path:`${OUT}/about-tab.png`}); }
   if(mode==='hint'){ const vis=()=>pg.evaluate(()=>getComputedStyle(document.getElementById('installHint')).display); console.log('hint shown:', await vis()); await pg.click('#installClose'); console.log('after X:', await vis()); await pg.reload(); await pg.waitForTimeout(1500); console.log('after reload:', await vis()); }
   if(mode==='about'){ await pg.evaluate(()=>{document.querySelector('#aboutCard details').open=true; document.getElementById('aboutCard').scrollIntoView();}); await pg.waitForTimeout(200); await pg.screenshot({path:`${OUT}/about.png`}); await pg.evaluate(()=>window.scrollBy(0,700)); await pg.screenshot({path:`${OUT}/about2.png`}); }
+  if(mode==='parking'){
+    await pg.evaluate(()=>{ const h=document.getElementById('installHint'); if(h) h.hidden=true; });
+    await pg.click('#tabBar [data-tab="parking"]'); await pg.waitForTimeout(500);
+    console.log('parking:', JSON.stringify(await pg.evaluate(()=>({on:[...document.querySelectorAll('#tabBar .on')].map(b=>b.dataset.tab).join(), shown:!document.getElementById('viewParking').hidden, grid:getComputedStyle(document.getElementById('viewGrid')).display, rows:document.querySelectorAll('.pk-row').length, dots:document.querySelectorAll('.pk-chart circle:not(.pk-none)').length, none:document.querySelectorAll('.pk-chart .pk-none').length, trs:document.querySelectorAll('.pk-table tbody tr').length, stats:[...document.querySelectorAll('.pk-stats li')].map(l=>l.textContent).join(' | '), tabsW:[...document.querySelectorAll('#tabBar button')].map(b=>Math.round(b.getBoundingClientRect().width)+':'+(b.scrollWidth>b.clientWidth+1?'CLIP':'ok')).join(' '), overflow:document.documentElement.scrollWidth}))));
+    await pg.screenshot({path:`${OUT}/parking-1.png`});
+    await pg.evaluate(()=>window.scrollBy(0,620)); await pg.screenshot({path:`${OUT}/parking-2.png`});
+    await pg.click('#tabBar [data-tab="report"]'); await pg.waitForTimeout(300);
+    console.log('to report:', JSON.stringify(await pg.evaluate(()=>({park:!document.getElementById('viewParking').hidden, rep:!document.getElementById('viewReport').hidden, on:[...document.querySelectorAll('#tabBar .on')].map(b=>b.dataset.tab).join(), modes:document.body.className}))));
+    await pg.click('#tabBar [data-tab="parking"]'); await pg.click('#tabBar [data-tab="forecast"]'); await pg.waitForTimeout(200);
+    console.log('to forecast:', JSON.stringify(await pg.evaluate(()=>({park:!document.getElementById('viewParking').hidden, on:[...document.querySelectorAll('#tabBar .on')].map(b=>b.dataset.tab).join(), grid:getComputedStyle(document.getElementById('viewGrid')).display}))));
+  }
   if(mode==='speak'){
     await pg.evaluate(()=>{ const h=document.getElementById('installHint'); if(h) h.hidden=true; });
     await pg.click('#tabBar [data-tab="report"]'); await pg.waitForTimeout(500);

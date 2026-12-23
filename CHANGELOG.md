@@ -4,6 +4,18 @@ Newest first. Each entry: what changed, why, and decisions made. Keep the "Next 
 
 ---
 
+## 1.11.0 (2026-12-23): Parking tab
+
+- New **Parking** tab (third in the bottom bar, now 6 tabs). Owner's request: see when the main lot fills, day by day, to spot a trend.
+  - Lots right now: Main, Sunrise, HRM, Twilight, Nordic with Open / Full / Standby and the time it changed.
+  - When lots filled, last 14 days: dot chart (earlier = higher, weekends shaded) for Main, Sunrise, HRM and Twilight, plus "filled N of M days, average, earliest" per lot.
+  - Day by day table with fill time and reopen time.
+- Source: the parking feed behind skihood.com's "Parking Lots" section. It only has current status and the time of the last change, with no history. So `parking/parking.mjs` logs every change to `parking/data/log.json`, committed by the deploy workflow (`[skip ci]`). History starts today; the 14-day view fills in by Jan 6.
+- Because the feed gives the time of each change, a late poll still records the exact fill minute.
+- Assumption: a full lot shows as Closed during the day. Not seen yet; to confirm after the first real fill.
+- `pages.yml` now has `contents: write` (for the log commit) and deploys when the report or the parking log changed.
+- Tests: `tests/parking.test.mjs` (12, run before every deploy), UI mode `parking` with a made-up 10-day log.
+
 ## 1.10.0 (2026-12-23): Read the report aloud
 
 - **Listen** button on the Report tab reads the short report and the full weather narrative with the iPhone's built-in voice. Pause / Resume, Stop, and speed (0.9x to 1.3x, saved). The paragraph being read is highlighted and scrolled into view. Owner's request.
@@ -163,6 +175,7 @@ Newest first. Each entry: what changed, why, and decisions made. Keep the "Next 
 
 ## Next steps / open items
 
+- [ ] **Parking:** after the first real fill, check `parking/data/log.json` to confirm a full lot shows as `CLOSED` (or adjust `isFull()`).
 - [ ] **Report timing:** confirm the cron-job.org job shows HTTP 204 and the Report tab says "pulled" before 5:30 AM on the next few mornings. The GitHub token expires; set a reminder to renew it.
 - [ ] Check after a few mornings that the first scheduled pull lands before the owner opens the app (about 6:30 AM); move the cron earlier if not.
 - [ ] If the resort changes its feed, the Report tab shows a "not available" card; update `buildReport` and the fixture.
