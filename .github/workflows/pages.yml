@@ -50,4 +50,12 @@ jobs:
           path: app
       - id: deployment
         if: steps.report.outputs.deploy == 'true'
+        continue-on-error: true
+        uses: actions/deploy-pages@v4
+      # deploy-pages sometimes fails with "Fetching artifact metadata failed" (seen 12/22 and 12/23); wait and try again
+      - name: Wait before retry
+        if: steps.report.outputs.deploy == 'true' && steps.deployment.outcome == 'failure'
+        run: sleep 45
+      - id: deployment2
+        if: steps.report.outputs.deploy == 'true' && steps.deployment.outcome == 'failure'
         uses: actions/deploy-pages@v4
