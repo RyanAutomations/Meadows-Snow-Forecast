@@ -8,3 +8,4 @@ app/data/parking.json
 app/data/report-audio.mp3
 report/tts/node_modules/
 report/tts/.model-cache/
+!report/tts/package-lock.json
