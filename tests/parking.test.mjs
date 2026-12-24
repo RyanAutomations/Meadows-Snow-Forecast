@@ -40,4 +40,16 @@ t('closing at night is not a fill', () => {
   assert.equal(r.days.find((d) => d.date === '2026-12-23').lots.twilight.filled, null);
 });
 t('isFull', () => { assert.ok(isFull({ status: 'CLOSED' })); assert.ok(!isFull({ status: 'OPEN', msg: '' })); });
+// Real events from 2026-12-23: Main noted "At capacity at 8:24AM" but stamped 8:48; reopened 12:51; Standby at 4:22 PM
+t('fill time taken from the note when present', () => {
+  const ev = (key, status, msg, at, seen) => ({ key, status, msg, at, seen });
+  const real = { events: [ev('main', 'OPEN', '', '2026-12-23T13:03:00.000Z', '2026-12-23T15:15:00.000Z'), ev('main', 'CLOSED', 'At capacity at 8:24AM', '2026-12-23T16:48:00.000Z', '2026-12-23T19:18:00.000Z'),
+    ev('sunrise', 'CLOSED', 'At capacity at 8:54AM', '2026-12-23T16:57:00.000Z', '2026-12-23T19:18:00.000Z'), ev('hrm', 'OPEN', 'Open at 8:54AM', '2026-12-23T16:57:00.000Z', '2026-12-23T19:18:00.000Z'),
+    ev('main', 'OPEN', '', '2026-12-23T20:51:00.000Z', '2026-12-24T01:21:00.000Z'), ev('sunrise', 'FORECAST', '', '2026-12-24T00:22:00.000Z', '2026-12-24T01:21:00.000Z')] };
+  const d = summarize(real, new Date('2026-12-24T16:00:00Z')).days.find((x) => x.date === '2026-12-23');
+  assert.deepEqual(d.lots.main, { filled: '08:24', reopened: '12:51' });
+  assert.deepEqual(d.lots.sunrise, { filled: '08:54', reopened: null });   // Standby at night is not a reopen
+  assert.equal(d.lots.hrm.filled, null);
+});
+t('"At capacity" counts as full', () => assert.ok(isFull({ status: 'OPEN', msg: 'At capacity at 9:10AM' })));
 console.log(`${n} parking tests passed`);

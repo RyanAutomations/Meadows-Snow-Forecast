@@ -32,7 +32,14 @@ const msgOf = (o) => {
   const en = d.find((x) => x.language === 'en_US') || d[0];
   return en && typeof en.data === 'string' ? en.data.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim() : '';
 };
-export const isFull = (e) => e.status === 'CLOSED' || /\bfull\b/i.test(e.msg || '');
+export const isFull = (e) => e.status === 'CLOSED' || /\bfull\b|capacity/i.test(e.msg || '');
+// The resort's note carries the real time ("At capacity at 8:24AM"); its change stamp can be 20+ minutes later.
+export function noteMin(msg) {
+  const m = String(msg || '').match(/\b(\d{1,2}):(\d{2})\s*([AP])\.?M\b/i);
+  if (!m) return null;
+  let h = +m[1] % 12; if (/p/i.test(m[3])) h += 12;
+  return h * 60 + +m[2];
+}
 export const label = (e) => (isFull(e) ? 'Full' : e.status === 'OPEN' ? 'Open' : e.status === 'FORECAST' ? 'Standby'
   : e.status ? e.status[0] + e.status.slice(1).toLowerCase() : '-');
 
@@ -97,9 +104,10 @@ export function summarize(log, now = new Date(), lots = null) {
       const dayEvs = es.filter((e) => local(e.at).date === date);
       let filled = null, reopened = null;
       for (const e of dayEvs) {
-        const t = local(e.at).min;
+        const stamp = local(e.at).min, nt = noteMin(e.msg);
+        const t = nt != null && nt <= stamp + 5 && nt >= stamp - 180 ? nt : stamp;
         if (filled == null && isFull(e) && t >= PARK.dayStart && t <= PARK.dayEnd) filled = t;
-        else if (filled != null && reopened == null && !isFull(e) && t > filled) reopened = t;
+        else if (filled != null && reopened == null && e.status === 'OPEN' && !isFull(e) && t > filled) reopened = t;
       }
       out.lots[L.key] = { filled: filled == null ? null : hhmm(filled), reopened: reopened == null ? null : hhmm(reopened) };
     }

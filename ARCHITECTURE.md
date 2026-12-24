@@ -445,7 +445,7 @@ Files: `report/fetch-report.mjs`, `app/report.js`, `.github/workflows/pages.yml`
 
 **Fetcher** (`buildReport` is pure and tested). Fetches both routes (3 tries, 20 s timeout, identifying user agent), keeps only the fields above, adds `posted` (regex on the narrative's lead), `hash` (sha1 of the content, not the time) and `fetched`. On failure it copies the live `data/report.json` back with `stale: true` so other deploys never drop it. Outputs `deploy`: always true for push, workflow_run and forced manual runs; for scheduled and plain dispatch runs only when `hash` differs from the live copy. `deploy-pages` is retried once after 45 s (it intermittently fails with "Fetching artifact metadata failed").
 
-**On-time trigger** (added 2026-12-23). GitHub's own scheduler ran these pulls hours late or skipped them (2 of about 17 ran on 12/22). The owner set up a free cron-job.org job that calls `POST https://api.github.com/repos/RyanAutomations/Meadows-Snow-Forecast/actions/workflows/pages.yml/dispatches` with body `{"ref":"main"}`, every 15 minutes from 4:00 AM to 3:45 PM, America/Los_Angeles time (so it follows the clock change). It uses a fine-grained GitHub token limited to this repo with Actions read/write; the token lives only at cron-job.org. Dispatch runs without `force` deploy only when the report changed; a manual run with `force` always deploys.
+**On-time trigger** (added 2026-12-23). GitHub's own scheduler ran these pulls hours late or skipped them (2 of about 17 ran on 12/22). The owner set up a free cron-job.org job that calls `POST https://api.github.com/repos/RyanAutomations/Meadows-Snow-Forecast/actions/workflows/pages.yml/dispatches` with body `{"ref":"main"}`, every 15 minutes from 4:00 AM to 3:45 PM, America/Los_Angeles time (so it follows the clock change). It uses a fine-grained GitHub token limited to this repo with Actions read/write, expiring 2027-12-23; the token lives only at cron-job.org. Live since 2026-12-24 (test run 204). Dispatch runs without `force` deploy only when the report changed; a manual run with `force` always deploys.
 
 **Backup schedule** (`pages.yml` cron, UTC): `40 12`, `10,25,40,55 13`, `10,40 14`, `10 15-23`. That is 4:40 to 6:40 AM then hourly to 3:10 PM in PST; one hour later in local time after the March clock change.
 
@@ -469,7 +469,7 @@ Files: `parking/parking.mjs`, `parking/data/log.json` (committed), `app/parking.
 
 **Deploy.** `pages.yml` runs the parking poll right after the report pull, on every trigger. Deploys when the report changed or the parking log changed.
 
-**Assumption to confirm.** A filled lot shows as `CLOSED` during the day. Not seen yet as of 2026-12-23; if the resort uses a note or a different `custom_status` instead, adjust `isFull()`.
+**Confirmed 2026-12-23.** A filled lot shows as `CLOSED`, `custom_status` 3, with a note like "At capacity at 8:24AM"; an opened overflow lot gets "Open at 8:54AM". The change stamp can lag the note by 20+ minutes, so `noteMin()` takes the time from the note when it falls between 3 hours before and 5 minutes after the stamp. `reopened` counts only a return to `OPEN` (lots go to `FORECAST` / Standby at the end of the day).
 
 ## 17. Known risks and unverified items
 

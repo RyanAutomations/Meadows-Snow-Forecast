@@ -4,6 +4,15 @@ Newest first. Each entry: what changed, why, and decisions made. Keep the "Next 
 
 ---
 
+## 1.11.1 (2026-12-24): Parking fill times from the resort's note; on-time trigger live
+
+- First real fills logged on 12/23: Main "At capacity at 8:24AM", Sunrise "At capacity at 8:54AM", HRM opened 8:54 AM, Main reopened 12:51 PM. Confirms a full lot shows as `CLOSED` (custom_status 3) with an "At capacity at <time>" note.
+- The feed's change time was up to 24 minutes after the time in the note (Main: note 8:24, stamp 8:48). Fill time now comes from the note when it has one (within 3 hours before to 5 minutes after the stamp); otherwise the stamp.
+- "Reopened" now only counts a return to Open. Going to Standby at the end of the day (4:22 PM on 12/23) no longer shows as a reopen.
+- "At capacity" in a note also counts as full.
+- On-time trigger is live: the owner set up cron-job.org (every 15 minutes, 4:00 AM to 3:45 PM Pacific) with a fine-grained token limited to this repo (Actions read/write, expires 2027-12-23). Test run returned 204 and started a successful deploy on 2026-12-24 08:35.
+- GitHub's reply says API version 2022-11-28 is deprecated and ends 2028-03-10, after the token expires. Update the header when renewing the token.
+
 ## 1.11.0 (2026-12-23): Parking tab
 
 - New **Parking** tab (third in the bottom bar, now 6 tabs). Owner's request: see when the main lot fills, day by day, to spot a trend.
@@ -175,8 +184,8 @@ Newest first. Each entry: what changed, why, and decisions made. Keep the "Next 
 
 ## Next steps / open items
 
-- [ ] **Parking:** after the first real fill, check `parking/data/log.json` to confirm a full lot shows as `CLOSED` (or adjust `isFull()`).
-- [ ] **Report timing:** confirm the cron-job.org job shows HTTP 204 and the Report tab says "pulled" before 5:30 AM on the next few mornings. The GitHub token expires; set a reminder to renew it.
+- [ ] **Token renewal:** the cron-job.org token expires 2027-12-23; renew before then and update `X-GitHub-Api-Version` (2022-11-28 ends 2028-03-10).
+- [ ] Check a few mornings that the Report tab says "pulled" before 5:30 AM.
 - [ ] Check after a few mornings that the first scheduled pull lands before the owner opens the app (about 6:30 AM); move the cron earlier if not.
 - [ ] If the resort changes its feed, the Report tab shows a "not available" card; update `buildReport` and the fixture.
 - [ ] Watch the storm-day ratings once real storms arrive; they matter more than the dry-day-heavy headline.

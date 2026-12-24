@@ -264,7 +264,7 @@ Owner's question: when does the main lot fill, and is it trending earlier? Lots:
 - **Trend lines:** per lot, "filled N of M days · avg 9:54 AM · earliest 8:40 AM".
 - **Day by day table:** newest first; fill time per lot and when it reopened.
 - **History:** the resort only publishes current status, so the app logs every change, starting 2026-12-23. The 14-day view fills in over two weeks.
-- **What counts as full:** the resort marks the lot Closed between 5 AM and 7 PM, or posts a note containing "full". Not yet confirmed against a real fill (as of 2026-12-23); check the log after the first one.
+- **What counts as full:** the resort marks the lot Closed between 5 AM and 7 PM with a note like "At capacity at 8:24AM" (confirmed 12/23). The fill time shown is the one in the note, which can be 20+ minutes earlier than when the status changed. "Reopened" means the lot went back to Open.
 
 ## 16. Out of scope (for now)
 
