@@ -1,5 +1,5 @@
 // Offline UI test: serves ../app, intercepts every API call with mock data, drives an iPhone-size browser.
-// Usage: node tests/run.js <mode>   modes: parking | speak | report | sum | accuracy | abouttab | hint | about | grid | near | ski | ok | sp | override | badmodel | nosnotel | fail | offline2
+// Usage: node tests/run.js <mode>   modes: audio | parking | speak | report | sum | accuracy | abouttab | hint | about | grid | near | ski | ok | sp | override | badmodel | nosnotel | fail | offline2
 // Needs Playwright: npm i -D playwright && npx playwright install chromium
 let chromium;
 try { ({ chromium } = require('playwright')); } catch (e) { ({ chromium } = require('/opt/npm-tools/node_modules/playwright')); }
@@ -30,7 +30,7 @@ const srv=http.createServer((q,s)=>{ let p=decodeURIComponent(q.url.split('?')[0
     return route.abort();
   });
   await pg.route(/hdrelay\.com/, (route)=>route.fulfill({status:200,contentType:'image/png',body:fs.readFileSync(path.join(ROOT,'icons','icon-512.png'))}));
-  if(mode==='speak') await pg.addInitScript(()=>{
+  if(mode==='speak'||mode==='audio') await pg.addInitScript(()=>{
     // Fake speech engine: records what would be said, finishes each sentence after 30 ms
     const said=[]; window.__said=said; let cur=null, timer=null;
     window.SpeechSynthesisUtterance=function(t){ this.text=t; };
@@ -75,7 +75,7 @@ const srv=http.createServer((q,s)=>{ let p=decodeURIComponent(q.url.split('?')[0
     console.log('cleared:', await pg.textContent('#spStartSrc'));
     await pg.screenshot({path:`${OUT}/sp-override.png`});
   }
-  if(mode!=='grid' && mode!=='sum' && mode!=='report' && mode!=='speak' && mode!=='parking' && mode!=='fail' && mode!=='offline2' && await pg.$('#viewSwitch button[data-view="near"]')){ await pg.click('#viewSwitch button[data-view="near"]'); await pg.waitForTimeout(200); }
+  if(mode!=='grid' && mode!=='sum' && mode!=='report' && mode!=='speak' && mode!=='parking' && mode!=='audio' && mode!=='fail' && mode!=='offline2' && await pg.$('#viewSwitch button[data-view="near"]')){ await pg.click('#viewSwitch button[data-view="near"]'); await pg.waitForTimeout(200); }
   if(mode==='accuracy'){ await pg.evaluate(()=>{const c=document.getElementById('accCard'); c.querySelector('details').open=true; c.scrollIntoView();}); await pg.waitForTimeout(300); console.log('acc summary:', await pg.textContent('#accSummary')); await pg.screenshot({path:`${OUT}/accuracy.png`}); await pg.evaluate(()=>window.scrollBy(0,650)); await pg.screenshot({path:`${OUT}/accuracy2.png`}); await pg.evaluate(()=>window.scrollBy(0,650)); await pg.screenshot({path:`${OUT}/accuracy3.png`}); }
   if(mode==='abouttab'){ await pg.click('#tabBar [data-tab="about"]'); await pg.waitForTimeout(900); console.log('about open:', await pg.evaluate(()=>document.querySelector('#aboutCard details').open), 'top:', await pg.evaluate(()=>Math.round(document.getElementById('aboutCard').getBoundingClientRect().top))); await pg.screenshot({path:`${OUT}/about-tab.png`}); }
   if(mode==='hint'){ const vis=()=>pg.evaluate(()=>getComputedStyle(document.getElementById('installHint')).display); console.log('hint shown:', await vis()); await pg.click('#installClose'); console.log('after X:', await vis()); await pg.reload(); await pg.waitForTimeout(1500); console.log('after reload:', await vis()); }
@@ -90,6 +90,39 @@ const srv=http.createServer((q,s)=>{ let p=decodeURIComponent(q.url.split('?')[0
     console.log('to report:', JSON.stringify(await pg.evaluate(()=>({park:!document.getElementById('viewParking').hidden, rep:!document.getElementById('viewReport').hidden, on:[...document.querySelectorAll('#tabBar .on')].map(b=>b.dataset.tab).join(), modes:document.body.className}))));
     await pg.click('#tabBar [data-tab="parking"]'); await pg.click('#tabBar [data-tab="forecast"]'); await pg.waitForTimeout(200);
     console.log('to forecast:', JSON.stringify(await pg.evaluate(()=>({park:!document.getElementById('viewParking').hidden, on:[...document.querySelectorAll('#tabBar .on')].map(b=>b.dataset.tab).join(), grid:getComputedStyle(document.getElementById('viewGrid')).display}))));
+  }
+  if(mode==='audio'){
+    // needs: node tests/fixtures/make-report-audio.mjs
+    await pg.evaluate(()=>{ const h=document.getElementById('installHint'); if(h) h.hidden=true; });
+    await pg.click('#tabBar [data-tab="report"]'); await pg.waitForTimeout(500);
+    const st=()=>pg.evaluate(()=>({mode:PLAY.mode, btn:document.querySelector('#repListen span').textContent, t:+(PLAY.audio?PLAY.audio.currentTime:0).toFixed(2), rate:PLAY.audio?PLAY.audio.playbackRate:null, paused:PLAY.audio?PLAY.audio.paused:null, time:document.getElementById('repTime').textContent, hl:(document.querySelector('.rep-saying')||{}).textContent?.slice(0,28)||null, stop:!document.getElementById('repStop').hidden, said:(window.__said||[]).length}));
+    console.log('idle:', JSON.stringify(await st()));
+    await pg.click('#repListen'); await pg.waitForTimeout(1200);
+    console.log('playing ~1s:', JSON.stringify(await st()));
+    await pg.waitForTimeout(3300);
+    console.log('playing ~4.5s (para 2):', JSON.stringify(await st()));
+    await pg.screenshot({path:`${OUT}/audio-1.png`});
+    await pg.click('#repListen'); const tp=(await st()).t; await pg.waitForTimeout(600);
+    console.log('paused:', JSON.stringify(await st()), 'frozen:', tp===(await st()).t);
+    await pg.click('#repRate'); console.log('rate after tap:', JSON.stringify(await st()));
+    await pg.click('#repListen'); await pg.waitForTimeout(300);
+    await pg.click('#tabBar [data-tab="forecast"]'); await pg.waitForTimeout(800);
+    console.log('other tab, still playing:', JSON.stringify(await pg.evaluate(()=>({paused:PLAY.audio.paused, t:PLAY.audio.currentTime.toFixed(2), mode:PLAY.mode}))));
+    await pg.click('#tabBar [data-tab="report"]'); await pg.waitForTimeout(400);
+    console.log('back on report:', JSON.stringify(await st()));
+    await pg.click('#repStop'); await pg.waitForTimeout(150);
+    console.log('stopped:', JSON.stringify(await st()));
+    await pg.click('#repListen'); await pg.waitForTimeout(8500);
+    console.log('played to end:', JSON.stringify(await st()));
+    // broken recording: UI must not act like it's playing, then the next tap uses the phone voice
+    if((await st()).mode) await pg.click('#repStop');
+    await pg.evaluate(()=>{ REP.data.audio.src='data/missing.mp3?v=x'; REP.data.audio.hash='broken'; });
+    await pg.click('#repListen'); await pg.waitForTimeout(1200);
+    console.log('broken src:', JSON.stringify(await st()));
+    await pg.screenshot({path:`${OUT}/audio-2.png`});
+    await pg.click('#repListen'); await pg.waitForTimeout(300);
+    console.log('fallback tap:', JSON.stringify(await st()));
+    await pg.click('#repStop');
   }
   if(mode==='speak'){
     await pg.evaluate(()=>{ const h=document.getElementById('installHint'); if(h) h.hidden=true; });

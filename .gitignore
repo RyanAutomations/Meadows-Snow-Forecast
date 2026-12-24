@@ -5,3 +5,6 @@ package-lock.json
 Thumbs.db
 app/data/report.json
 app/data/parking.json
+app/data/report-audio.mp3
+report/tts/node_modules/
+report/tts/.model-cache/

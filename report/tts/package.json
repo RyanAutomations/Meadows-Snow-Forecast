@@ -1,0 +1,9 @@
+{
+  "name": "meadows-report-tts",
+  "private": true,
+  "description": "Reads the Meadows mountain report aloud with Kokoro-82M (Apache-2.0) during the Pages build. Not part of the app.",
+  "type": "module",
+  "dependencies": {
+    "kokoro-js": "1.2.1"
+  }
+}

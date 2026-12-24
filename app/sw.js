@@ -1,5 +1,5 @@
 /* Service worker: app shell cache-first, forecast data network-first with offline fallback. */
-const VERSION = 'v1.11.1';
+const VERSION = 'v1.12.0';
 const SHELL_CACHE = 'sf-shell-' + VERSION;
 const DATA_CACHE = 'sf-data-v1';
 const SHELL = ['./', './index.html', './styles.css', './app.js', './grid.js', './accuracy.js', './report.js', './parking.js', './manifest.webmanifest',
@@ -43,6 +43,8 @@ self.addEventListener('fetch', (e) => {
     })());
     return;
   }
+  // Report narration MP3: leave it to the browser. iOS fetches media in byte ranges, which a cache can't serve well.
+  if (url.origin === self.location.origin && url.pathname.endsWith('.mp3')) return;
   // Daily data files (mountain report, accuracy audit): network first so a new morning report shows at once
   if (url.origin === self.location.origin && url.pathname.includes('/data/')) {
     e.respondWith((async () => {

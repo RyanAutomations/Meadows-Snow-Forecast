@@ -619,3 +619,9 @@ body.parking-mode .sticky-nav, body.parking-mode main > :not(#viewParking) { dis
 .pk-untracked td { color: #475569 !important; }
 .pk-table td b, .pk-table small { white-space: nowrap; }
 .pk-table td { padding-left: 2px; padding-right: 2px; font-size: 13.5px; }
+/* Report: recorded-audio player (v1.12.0) */
+.rep-prog { height: 4px; border-radius: 2px; background: var(--line); margin-top: 10px; overflow: hidden; }
+.rep-prog i { display: block; height: 100%; width: 0; background: var(--snow); transition: width 0.25s linear; }
+.rep-time { margin-top: 5px; font-variant-numeric: tabular-nums; }
+.rep-time.rep-err { color: #fcd9a0; }
+.rep-say-go[aria-busy="true"] { opacity: 0.8; }

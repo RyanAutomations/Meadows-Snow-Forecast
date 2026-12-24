@@ -49,6 +49,29 @@ jobs:
           EVENT: ${{ github.event_name }}
           FORCE: ${{ inputs.force }}
         run: node tests/report.test.mjs && node report/fetch-report.mjs
+      # Narration: reuse the live MP3 when the report text hasn't changed; otherwise build it with Kokoro (free, no key)
+      - name: Narration check
+        id: ttscheck
+        env:
+          FORCE: ${{ inputs.force }}
+        run: node report/tts/tts.mjs check
+      - name: Cache voice model
+        if: steps.ttscheck.outputs.need == 'true'
+        uses: actions/cache@v4
+        with:
+          path: report/tts/.model-cache
+          key: kokoro-82m-v1.0-onnx-q8
+      - name: Build narration (Kokoro)
+        id: tts
+        if: steps.ttscheck.outputs.need == 'true'
+        timeout-minutes: 14
+        continue-on-error: true
+        working-directory: report/tts
+        run: |
+          command -v ffmpeg >/dev/null || (sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg)
+          npm ci --no-audit --no-fund --loglevel=error
+          node ../../tests/tts.test.mjs
+          node tts.mjs generate
       - name: Pull parking lot status
         id: parking
         run: node tests/parking.test.mjs && node parking/parking.mjs
@@ -62,7 +85,7 @@ jobs:
           for i in 1 2 3; do git pull --rebase -q origin main && git push -q origin HEAD:main && break; sleep 5; done
       - name: Decide
         id: go
-        run: echo "deploy=${{ steps.report.outputs.deploy == 'true' || steps.parking.outputs.parking_changed == 'true' }}" >> "$GITHUB_OUTPUT"
+        run: echo "deploy=${{ steps.report.outputs.deploy == 'true' || steps.parking.outputs.parking_changed == 'true' || steps.tts.outputs.audio_changed == 'true' }}" >> "$GITHUB_OUTPUT"
       - uses: actions/configure-pages@v5
         if: steps.go.outputs.deploy == 'true'
       - uses: actions/upload-pages-artifact@v3
