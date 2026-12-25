@@ -4,6 +4,18 @@ Newest first. Each entry: what changed, why, and decisions made. Keep the "Next 
 
 ---
 
+## 1.12.0 (2026-12-24): Recorded narration for the Report tab
+
+- **Listen now plays a recording** of the short report and the full weather narrative, made with Kokoro-82M (free open model, no API, no key) each time the report changes. Voice af_bella. Owner's problems: the phone voice sounded robotic, and on iPhone it went silent with the Silent switch on or stalled while the highlight kept moving.
+- Plays through `<audio>` as media (`audioSession.type = 'playback'` on iOS 16.4+), so Silent mode doesn't mute it. Lock screen controls.
+- Controls: Listen / Pause / Resume, Stop (back to 0:00), speed 1x / 1.25x / 1.5x (was 0.9x to 1.3x), progress bar, elapsed / total time. Highlighting follows the audio using per-paragraph timings from the build.
+- Keeps playing when you switch tabs.
+- If the recording is missing or won't play, the UI resets and says so; the next tap uses the phone voice, now preferring Enhanced / Premium US English female voices.
+- Caching: keyed by a hash of the narration script and voice settings. Checks every 15 minutes reuse the live MP3; the model is only installed when the text changes. A failed build isn't retried for the same report.
+- ElevenLabs free tier checked first and ruled out (credits cover about 4 reports a month; library voices not usable through the API on free; default voices retire 12/31; possible blocking of cloud servers). Decision: Kokoro for everything, which also keeps the "no keys" rule.
+- First day: 3 recordings (5:15, 5:33, 6:27), 4 to 6.5 minutes to build, 2.1 to 2.6 MB each.
+- Tests: `tests/tts.test.mjs` (7, run before each build), UI mode `audio` with a tone recording.
+
 ## 1.11.1 (2026-12-24): Parking fill times from the resort's note; on-time trigger live
 
 - First real fills logged on 12/23: Main "At capacity at 8:24AM", Sunrise "At capacity at 8:54AM", HRM opened 8:54 AM, Main reopened 12:51 PM. Confirms a full lot shows as `CLOSED` (custom_status 3) with an "At capacity at <time>" note.
@@ -184,6 +196,7 @@ Newest first. Each entry: what changed, why, and decisions made. Keep the "Next 
 
 ## Next steps / open items
 
+- [ ] **Narration:** owner to listen and choose between af_bella (current) and af_heart; maybe a mini player that stays visible while scrolling the report.
 - [ ] **Token renewal:** the cron-job.org token expires 2027-12-23; renew before then and update `X-GitHub-Api-Version` (2022-11-28 ends 2028-03-10).
 - [ ] Check a few mornings that the Report tab says "pulled" before 5:30 AM.
 - [ ] Check after a few mornings that the first scheduled pull lands before the owner opens the app (about 6:30 AM); move the cron earlier if not.

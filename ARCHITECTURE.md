@@ -25,6 +25,7 @@ Meadows Snow Forecast/
 │   ├── parking.js          Parking tab (reads data/parking.json)
 │   ├── data/audit.json     Audit report, written daily by the audit job
 │   ├── data/report.json    Mountain report, written at deploy time (not in git)
+│   ├── data/report-audio.mp3  Report narration, built at deploy time (not in git)
 │   ├── data/parking.json   Parking summary, written at deploy time (not in git)
 │   ├── sw.js               Service worker (offline cache)
 │   ├── manifest.webmanifest
@@ -42,6 +43,7 @@ Meadows Snow Forecast/
 ├── docs/screenshots/       Reference screenshots (from mock data)
 ├── .github/workflows/      pages.yml (deploy), audit.yml (daily audit)
 ├── report/fetch-report.mjs  Mountain report fetcher (runs in pages.yml)
+├── report/tts/             Narration build: tts.mjs, package.json + lock (kokoro-js 1.2.1); node_modules and .model-cache ignored
 ├── parking/parking.mjs     Parking poller (runs in pages.yml)
 │   └── data/log.json       Every lot status change seen (committed by the workflow)
 ├── deploy/                 Copies of both workflows (github-pages-workflow.yml, audit-workflow.yml)
@@ -401,6 +403,8 @@ node tests/run.js offline2   # loads once, then offline with saved copy
 node tests/run.js accuracy   # Forecast accuracy card from app/data/audit.json
 node tests/audit.test.mjs    # auditor unit tests (no network)
 node tests/report.test.mjs   # report fetcher unit tests (no network)
+node tests/tts.test.mjs      # narration script, timings and MP3 encoding with a stand-in voice (needs ffmpeg)
+node tests/fixtures/make-report-audio.mjs && node tests/run.js audio   # player: play, pause, speed, tabs, stop, end, broken file -> phone voice
 node tests/parking.test.mjs  # parking log unit tests (no network)
 node tests/fixtures/make-parking.mjs && node tests/run.js parking   # Parking tab with 10 made-up days
 node tests/run.js report     # Report tab: open/close, sanitizer, text size saved, snow stake
@@ -470,6 +474,22 @@ Files: `parking/parking.mjs`, `parking/data/log.json` (committed), `app/parking.
 **Deploy.** `pages.yml` runs the parking poll right after the report pull, on every trigger. Deploys when the report changed or the parking log changed.
 
 **Confirmed 2026-12-23.** A filled lot shows as `CLOSED`, `custom_status` 3, with a note like "At capacity at 8:24AM"; an opened overflow lot gets "Open at 8:54AM". The change stamp can lag the note by 20+ minutes, so `noteMin()` takes the time from the note when it falls between 3 hours before and 5 minutes after the stamp. `reopened` counts only a return to `OPEN` (lots go to `FORECAST` / Standby at the end of the day).
+
+## 21. Report narration (Kokoro) and player
+
+Owner's problems with the phone voice: it sounds robotic, and on iPhone it goes quiet with the Silent switch on or when audio routing flakes, while the highlight keeps moving. ElevenLabs' free tier was checked and ruled out on 2026-12-24 (10k credits a month covers about 4 full reports; free accounts can't use library voices through the API; default voices retire 2026-12-31; free-tier calls from cloud servers can be blocked). Owner chose Kokoro for everything.
+
+**Model.** Kokoro-82M v1.0 (Apache-2.0), ONNX q8 through `kokoro-js` 1.2.1 on the build machine's CPU. Weights download from Hugging Face on first use and are kept in the Actions cache (`report/tts/.model-cache`, key `kokoro-82m-v1.0-onnx-q8`); voice packs ship inside the npm package. Voice `af_bella` (energetic US female; `af_heart` is the smoother top-rated alternative), speed 1.05. Both can be changed with repo variables `KOKORO_VOICE` / `KOKORO_SPEED` (not wired into the workflow yet; edit `TTS` in tts.mjs).
+
+**Script** (`report/tts/tts.mjs`). `paragraphs()` takes each non-empty `<p>` of `today` then `report` (the same paragraphs the tab highlights). `speakable()` fixes times ("5:12AM" -> "5:12 AM", "9am-4pm" -> "9 AM to 4 PM"), spells HRE / HRM, says MHM as "Meadows", and lowercases runs of 3+ ALL-CAPS words. Sentences of up to 240 characters are synthesized one at a time, with 0.18 s between sentences and 0.5 s between paragraphs, and a spoken "Weather report." heading. Each paragraph's start/end time is recorded. ffmpeg normalizes loudness (-16 LUFS) and encodes mono 24 kHz MP3 at 56 kbps (about 0.4 MB a minute).
+
+**Caching and limits.** `narrationHash` = sha1 of model, voice, speed, pauses and the full script. `tts.mjs check` fetches the live `report.json`; if its `audio.hash` matches, it copies the live MP3 into this deploy (no model, no install). Otherwise `need=true` and the workflow runs `npm ci`, the tts tests, and `tts.mjs generate` (14 minute timeout, continue-on-error). A failure writes `audioFailed: {hash, at, error}` and drops `audio`; later checks skip that hash unless the report changes or a manual run sets `force`. First day (12/24): 3 recordings of 5:15 to 6:27, 4 to 6.5 minutes each to build, 2.1 to 2.6 MB.
+
+**report.json `audio`.** `{hash, src: "data/report-audio.mp3?v=<hash>", duration, voice, speed, paras, segments: [{p, start, end}], generated}`. The `?v=` query makes each new recording a new URL.
+
+**Player** (`app/report.js`, `PLAY`). One `new Audio()` (`preload="none"`, `playsinline`). Inside the tap: `navigator.audioSession.type = 'playback'` when supported, set `src` if changed, `playbackRate`, `play()`; a rejected `play()` or an `error` event marks that hash failed, resets the UI and shows "Couldn't play the recording. Tap Listen for the phone's voice." (the phone voice must also start from a tap, so it isn't started automatically). `waiting` shows "Loading...". `timeupdate` drives the highlight: the last segment whose start is before the current time; if the page's paragraph count doesn't match `audio.paras`, time is spread across paragraphs by text length. Stop = pause and `currentTime = 0`. Speeds 1, 1.25, 1.5 (`settings.reportRate`). Media Session metadata and play / pause / stop handlers for the lock screen. The recording continues across tabs and redraws; the phone voice stops when you leave the tab.
+
+**Service worker.** `.mp3` requests are not intercepted (iOS asks for byte ranges, which a cache can't serve reliably), so the recording needs a connection; everything else in the tab works offline.
 
 ## 17. Known risks and unverified items
 

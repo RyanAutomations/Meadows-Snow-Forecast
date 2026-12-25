@@ -42,6 +42,8 @@ A GitHub Action (`.github/workflows/audit.yml`) runs every morning. It saves the
 
 ## Mountain report
 
+The report's narration (Listen button) is recorded during the deploy with the free Kokoro voice model (`report/tts/`), only when the report text changes. Tests: `node tests/tts.test.mjs` (needs ffmpeg) and `node tests/fixtures/make-report-audio.mjs && node tests/run.js audio`.
+
 The Report tab shows Mt. Hood Meadows' own morning conditions report. The Pages deploy workflow pulls it early each morning (`report/fetch-report.mjs`) and builds it into the site as `data/report.json`; it is not committed. Tests: `node tests/report.test.mjs` and `node tests/run.js report`. Details in `ARCHITECTURE.md` section 19.
 
 ## Parking log
