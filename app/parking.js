@@ -96,7 +96,7 @@ function renderParking() {
       <table class="pk-table"><thead><tr><th>Day</th>${PK_SHOW.map((k) => `<th>${esc(names[k] || k)}</th>`).join('')}</tr></thead><tbody>${rows}</tbody></table>
       <p class="small muted rep-note">Times are when the resort marked the lot full (Closed). "open" is when it reopened. Shaded columns in the chart are weekends.</p>
     </section>
-    <p class="small muted rep-src">The resort only publishes each lot's current status, so this app logs every change. History starts ${esc(since)}. Source: <a href="https://www.skihood.com/mountain-report" target="_blank" rel="noopener">skihood.com</a>.</p>`;
+    <p class="small muted rep-src">The resort only publishes each lot's current status, so this app logs every change. History starts ${esc(since)}. Source: <a href="https://www.skihood.com/mountain-report" target="_blank" rel="noopener noreferrer">skihood.com</a>.</p>`;
 }
 
 async function loadParking() {

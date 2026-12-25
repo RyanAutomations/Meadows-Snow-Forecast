@@ -1,5 +1,5 @@
 // Offline UI test: serves ../app, intercepts every API call with mock data, drives an iPhone-size browser.
-// Usage: node tests/run.js <mode>   modes: audio | parking | speak | report | sum | accuracy | abouttab | hint | about | grid | near | ski | ok | sp | override | badmodel | nosnotel | fail | offline2
+// Usage: node tests/run.js <mode>   modes: credits | audio | parking | speak | report | sum | accuracy | abouttab | hint | about | grid | near | ski | ok | sp | override | badmodel | nosnotel | fail | offline2
 // Needs Playwright: npm i -D playwright && npx playwright install chromium
 let chromium;
 try { ({ chromium } = require('playwright')); } catch (e) { ({ chromium } = require('/opt/npm-tools/node_modules/playwright')); }
@@ -75,7 +75,7 @@ const srv=http.createServer((q,s)=>{ let p=decodeURIComponent(q.url.split('?')[0
     console.log('cleared:', await pg.textContent('#spStartSrc'));
     await pg.screenshot({path:`${OUT}/sp-override.png`});
   }
-  if(mode!=='grid' && mode!=='sum' && mode!=='report' && mode!=='speak' && mode!=='parking' && mode!=='audio' && mode!=='fail' && mode!=='offline2' && await pg.$('#viewSwitch button[data-view="near"]')){ await pg.click('#viewSwitch button[data-view="near"]'); await pg.waitForTimeout(200); }
+  if(mode!=='grid' && mode!=='sum' && mode!=='report' && mode!=='speak' && mode!=='parking' && mode!=='audio' && mode!=='credits' && mode!=='fail' && mode!=='offline2' && await pg.$('#viewSwitch button[data-view="near"]')){ await pg.click('#viewSwitch button[data-view="near"]'); await pg.waitForTimeout(200); }
   if(mode==='accuracy'){ await pg.evaluate(()=>{const c=document.getElementById('accCard'); c.querySelector('details').open=true; c.scrollIntoView();}); await pg.waitForTimeout(300); console.log('acc summary:', await pg.textContent('#accSummary')); await pg.screenshot({path:`${OUT}/accuracy.png`}); await pg.evaluate(()=>window.scrollBy(0,650)); await pg.screenshot({path:`${OUT}/accuracy2.png`}); await pg.evaluate(()=>window.scrollBy(0,650)); await pg.screenshot({path:`${OUT}/accuracy3.png`}); }
   if(mode==='abouttab'){ await pg.click('#tabBar [data-tab="about"]'); await pg.waitForTimeout(900); console.log('about open:', await pg.evaluate(()=>document.querySelector('#aboutCard details').open), 'top:', await pg.evaluate(()=>Math.round(document.getElementById('aboutCard').getBoundingClientRect().top))); await pg.screenshot({path:`${OUT}/about-tab.png`}); }
   if(mode==='hint'){ const vis=()=>pg.evaluate(()=>getComputedStyle(document.getElementById('installHint')).display); console.log('hint shown:', await vis()); await pg.click('#installClose'); console.log('after X:', await vis()); await pg.reload(); await pg.waitForTimeout(1500); console.log('after reload:', await vis()); }
@@ -90,6 +90,22 @@ const srv=http.createServer((q,s)=>{ let p=decodeURIComponent(q.url.split('?')[0
     console.log('to report:', JSON.stringify(await pg.evaluate(()=>({park:!document.getElementById('viewParking').hidden, rep:!document.getElementById('viewReport').hidden, on:[...document.querySelectorAll('#tabBar .on')].map(b=>b.dataset.tab).join(), modes:document.body.className}))));
     await pg.click('#tabBar [data-tab="parking"]'); await pg.click('#tabBar [data-tab="forecast"]'); await pg.waitForTimeout(200);
     console.log('to forecast:', JSON.stringify(await pg.evaluate(()=>({park:!document.getElementById('viewParking').hidden, on:[...document.querySelectorAll('#tabBar .on')].map(b=>b.dataset.tab).join(), grid:getComputedStyle(document.getElementById('viewGrid')).display}))));
+  }
+  if(mode==='credits'){
+    await pg.evaluate(()=>{ const h=document.getElementById('installHint'); if(h) h.hidden=true; });
+    await pg.click('#tabBar [data-tab="report"]'); await pg.waitForTimeout(500);
+    const links=()=>pg.evaluate(()=>[...document.querySelectorAll('.rep-credit a, #appFooter a, .disclaimer a')].filter(a=>a.offsetParent!==null||a.closest('details')).map(a=>`${a.textContent.trim()} -> ${a.href} [${a.target} ${a.rel}]`));
+    console.log('report credits:', JSON.stringify(await pg.evaluate(()=>[...document.querySelectorAll('.rep-credit')].map(f=>f.tagName+': '+f.textContent.trim()))));
+    console.log('meta line kept:', await pg.textContent('.rep-head .small.muted'));
+    console.log('links:', JSON.stringify(await links()));
+    console.log('footer visible on report tab:', await pg.evaluate(()=>getComputedStyle(document.getElementById('appFooter')).display!=='none'));
+    await pg.screenshot({path:`${OUT}/credits-1.png`});
+    await pg.evaluate(()=>document.querySelector('.rep-stake').scrollIntoView()); await pg.evaluate(()=>window.scrollBy(0,-80)); await pg.screenshot({path:`${OUT}/credits-2.png`});
+    await pg.evaluate(()=>window.scrollTo(0,document.body.scrollHeight)); await pg.waitForTimeout(200); await pg.screenshot({path:`${OUT}/credits-3.png`});
+    await pg.click('#tabBar [data-tab="about"]'); await pg.waitForTimeout(500);
+    await pg.evaluate(()=>{ const d=document.querySelector('#aboutCard details'); d.open=true; document.querySelector('#aboutCard .disclaimer').scrollIntoView(); window.scrollBy(0,-120); });
+    await pg.waitForTimeout(200); await pg.screenshot({path:`${OUT}/credits-4.png`});
+    console.log('about disclaimer:', await pg.textContent('#aboutCard .disclaimer'));
   }
   if(mode==='audio'){
     // needs: node tests/fixtures/make-report-audio.mjs

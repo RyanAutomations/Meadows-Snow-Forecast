@@ -4,6 +4,11 @@
    Loaded after app.js; uses its helpers ($, esc, isNum, state, saveSettings). Spec: PROJECT_SPEC.md section 20. */
 
 const REP = { data: null, open: false, loaded: false, sizes: [16, 18, 20, 23, 26, 30], stakeAt: 0 };
+// Official Mt. Hood Meadows pages. Same values as SRC in report/fetch-report.mjs, which also ships them in
+// report.json (`links`); these are only used if an older report.json has no `links`. tests/report.test.mjs checks they match.
+const OFFICIAL = { report: 'https://www.skihood.com/mountain-report', cams: 'https://www.skihood.com/mountain-report/mountain-cams', site: 'https://www.skihood.com/' };
+const offLink = (k) => { const l = REP.data && REP.data.links && REP.data.links[k]; return /^https:\/\/(www\.)?skihood\.com\//.test(l || '') ? l : OFFICIAL[k]; };
+const EXT = 'target="_blank" rel="noopener noreferrer"';
 
 // Allowlist sanitizer: the feed is HTML from the resort's CMS. Keep text structure, drop everything else.
 const REP_TAGS = new Set(['P', 'STRONG', 'B', 'EM', 'I', 'BR', 'UL', 'OL', 'LI', 'A']);
@@ -18,7 +23,7 @@ function cleanHTML(html) {
       const safeLink = href && /^https?:\/\//i.test(href);
       if (!REP_TAGS.has(el.tagName) || (el.tagName === 'A' && !safeLink)) { el.replaceWith(...el.childNodes); continue; }
       for (const a of [...el.attributes]) el.removeAttribute(a.name);
-      if (safeLink) { el.setAttribute('href', href); el.setAttribute('target', '_blank'); el.setAttribute('rel', 'noopener'); }
+      if (safeLink) { el.setAttribute('href', href); el.setAttribute('target', '_blank'); el.setAttribute('rel', 'noopener noreferrer'); }
     }
   };
   const root = doc.body.firstChild;
@@ -276,7 +281,7 @@ function renderReport() {
   if (!host) return;
   if (!r) {
     host.innerHTML = `<section class="card rep-card"><p>${REP.loaded ? 'The mountain report isn\'t available yet. It is pulled from skihood.com each morning.' : 'Loading the mountain report...'}</p>
-      <p><a href="https://www.skihood.com/mountain-report" target="_blank" rel="noopener">Open the report on skihood.com</a></p></section>`;
+      <p><a href="${esc(offLink('report'))}" ${EXT}>Open the official report on skihood.com</a></p></section>`;
     return;
   }
   const z = r.zones || [];
@@ -311,17 +316,19 @@ function renderReport() {
       <div class="small muted rep-time" id="repTime"></div>` : ''}
       ${stale ? '<p class="rep-stale">This is not this morning\'s report. The newest copy could not be pulled yet.</p>' : ''}
       ${r.today ? `<div class="rep-text rep-today">${cleanHTML(r.today)}</div>` : ''}
+      <footer class="rep-credit small muted">Source: <a href="${esc(offLink('report'))}" ${EXT}>Mt. Hood Meadows — Official Mountain Report</a></footer>
     </section>
     <section class="card rep-card rep-stake">
       <div class="rep-meta"><h2>Snow stake</h2><button id="repStakeRefresh" class="rep-btn">Refresh</button></div>
-      <a id="repStakeLink" href="#" target="_blank" rel="noopener"><img id="repStake" alt="Snow stake camera at Mt. Hood Meadows" width="1920" height="1080"></a>
+      <a id="repStakeLink" href="#" ${EXT}><img id="repStake" alt="Snow stake camera at Mt. Hood Meadows" width="1920" height="1080"></a>
       <p class="small muted rep-note" id="repStakeNote"></p>
+      <footer class="rep-credit small muted">Image © Mt. Hood Meadows — <a href="${esc(offLink('cams'))}" ${EXT}>View live webcam</a></footer>
     </section>
     ${snowTbl ? `<section class="card rep-card"><h2>Reported snow</h2>${snowTbl}<p class="small muted rep-note">Numbers as reported by the resort. Not the same as this app's SNOTEL-based numbers.</p></section>` : ''}
     ${r.report ? `<section class="card rep-card"><h2>Weather report</h2><div class="rep-text rep-narr">${cleanHTML(r.report)}</div></section>` : ''}
     ${terrain ? `<section class="card rep-card"><h2>Terrain gates</h2><div class="rep-chips">${terrain}</div></section>` : ''}
     ${sec}
-    <p class="small muted rep-src">From Mt. Hood Meadows' conditions report. <a href="${esc(r.source)}" target="_blank" rel="noopener">Open on skihood.com</a>. Pinch to zoom, or use A- / A+.</p>`;
+    <p class="small muted rep-src">Pinch to zoom, or use A- / A+.</p>`;
   $('#repSmaller').addEventListener('click', () => setRepSize(-1));
   $('#repBigger').addEventListener('click', () => setRepSize(1));
   $('#repStakeRefresh').addEventListener('click', () => loadStake(true));

@@ -12,6 +12,8 @@ export const SRC = {
   api: 'https://www.skihood.com/api/weather/report?includeResortInfo=true&includeSnowInfo=true',
   webcams: 'https://www.skihood.com/api/weather/webcam',
   page: 'https://www.skihood.com/mountain-report',
+  cams: 'https://www.skihood.com/mountain-report/mountain-cams',   // official webcam page (snow stake is on it)
+  site: 'https://www.skihood.com/',
   live: 'https://ryanautomations.github.io/Meadows-Snow-Forecast/data/report.json',
   // Fallback if the webcam list can't be read
   snowstake: 'https://b15.hdrelay.com/camera/63cadf1f426d0a9136dc81da/snapshot',
@@ -66,6 +68,7 @@ export function buildReport(api, webcams, now = new Date()) {
     today, report, posted: m ? m[1].toUpperCase().replace(/\s+/g, ' ') : null,
     sections, terrain, zones,
     snowstake: { image: (stake && stake.image) || SRC.snowstake, live: (stake && stake.url) || null },
+    links: { report: SRC.page, cams: SRC.cams, site: SRC.site },   // official pages for attribution (see app/report.js OFFICIAL)
   };
   out.hash = createHash('sha1').update(JSON.stringify([out.today, out.report, out.sections, out.terrain, out.zones])).digest('hex').slice(0, 16);
   out.fetched = now.toISOString();

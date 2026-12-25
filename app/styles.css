@@ -545,8 +545,8 @@ dialog.sheet { margin: auto auto 0; width: min(100vw, 448px); border-radius: 18p
 .st-note { margin: 6px 2px 0; }
 
 /* Report tab */
-body.report-mode .sticky-nav, body.report-mode main > :not(#viewReport),
-body.parking-mode .sticky-nav, body.parking-mode main > :not(#viewParking) { display: none !important; }
+body.report-mode .sticky-nav, body.report-mode main > :not(#viewReport):not(#appFooter),
+body.parking-mode .sticky-nav, body.parking-mode main > :not(#viewParking):not(#appFooter) { display: none !important; }
 .report { --rep-size: 20px; }
 .rep-card { padding: 14px 14px 12px; }
 .rep-card h2 { margin: 0 0 8px; font-size: 13px; text-transform: uppercase; letter-spacing: 0.5px; color: var(--snow); }
@@ -625,3 +625,13 @@ body.parking-mode .sticky-nav, body.parking-mode main > :not(#viewParking) { dis
 .rep-time { margin-top: 5px; font-variant-numeric: tabular-nums; }
 .rep-time.rep-err { color: #fcd9a0; }
 .rep-say-go[aria-busy="true"] { opacity: 0.8; }
+
+/* Attribution (v1.12.1): quiet, native-looking credits */
+.rep-credit { margin-top: 10px; font-size: 12.5px; line-height: 1.45; color: var(--muted); }
+.rep-head .rep-credit { padding-top: 10px; border-top: 1px solid var(--line); }
+.rep-credit a, .disclaimer a, #appFooter a { color: #a9c7e8; text-decoration: underline; text-decoration-color: rgba(169, 199, 232, 0.35); text-underline-offset: 2px; }
+.rep-credit a:active, .disclaimer a:active, #appFooter a:active { color: var(--snow); }
+.disclaimer { margin-top: 16px; padding-top: 12px; border-top: 1px solid var(--line); line-height: 1.5; }
+.disclaimer p { margin: 0 0 8px; }
+.disclaimer p:last-child { margin: 0; }
+.disclaimer a { display: inline-block; min-height: 32px; line-height: 32px; font-weight: 600; }

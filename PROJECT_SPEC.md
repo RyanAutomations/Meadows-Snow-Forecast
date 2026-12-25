@@ -252,7 +252,8 @@ Owner's problem: each morning he reads the Mt. Hood Meadows conditions page and 
 - **Freshness:** header shows "Posted 5:12AM · pulled 6:10 AM today". If the copy is more than 20 hours old or the last pull failed, a note says it isn't this morning's report.
 - **Snow stake:** loaded live from the camera each time the tab opens (or after 5 minutes, or on Refresh). Tap for the full-size image. Offline, the last image seen is shown.
 - **Pull schedule:** every 15 minutes from 4:00 AM to 3:45 PM Pacific, started by an outside free cron (cron-job.org), with GitHub's scheduler as a backup. Only changed reports are deployed, usually within 2 minutes of the pull.
-- **Credit:** source line links to skihood.com. Only the latest report is served; nothing is archived in the repo.
+- **Credit (v1.12.1):** under the short report, "Source: Mt. Hood Meadows — Official Mountain Report" (link to the official report page); under the snow stake, "Image © Mt. Hood Meadows — View live webcam" (link to the official webcam page). Muted `<footer>` lines, links open in a new tab. Only the latest report is served; nothing is archived in the repo.
+- **Disclaimer:** About has the full unofficial-use disclaimer with "Visit Official Site"; the app footer (shown on every tab) has a one-line version with "Official site". Copy is the owner's own wording.
 - The report's snow numbers are the resort's, shown as reported. They are not mixed into the forecast or the accuracy audit.
 
 ## 21. Parking tab (v1.11.0)

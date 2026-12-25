@@ -4,6 +4,16 @@ Newest first. Each entry: what changed, why, and decisions made. Keep the "Next 
 
 ---
 
+## 1.12.1 (2026-12-25): Attribution, official links, unofficial-use disclaimer
+
+- Report tab: under the short report, "Source: Mt. Hood Meadows — Official Mountain Report" linking to skihood.com/mountain-report. The "Posted · pulled" line above it is unchanged.
+- Under the snow stake: "Image © Mt. Hood Meadows — View live webcam" linking to the resort's webcam page (skihood.com/mountain-report/mountain-cams, found on their site; the snow stake is on it).
+- About: the owner's disclaimer (unofficial, independent reader tool; not affiliated with, endorsed by or sponsored by Mt. Hood Meadows; reports, trademarks and webcam images belong to Mt. Hood Meadows) with a "Visit Official Site" link to skihood.com.
+- App footer: a one-line version with an "Official site" link. The footer now shows on the Report and Parking tabs too.
+- Official links live in one place, `SRC` in `report/fetch-report.mjs`, and ship in report.json as `links`. `app/report.js` keeps the same three as a fallback; a unit test checks they match and that every external link has `rel="noopener noreferrer"` (all links updated, including links inside the report text).
+- Credits use `<footer>` elements and the app's muted text color; no banners.
+- Wording note: the owner specified this copy, including its em dashes, an exception to the no-em-dash style rule.
+
 ## 1.12.0 (2026-12-24): Recorded narration for the Report tab
 
 - **Listen now plays a recording** of the short report and the full weather narrative, made with Kokoro-82M (free open model, no API, no key) each time the report changes. Voice af_bella. Owner's problems: the phone voice sounded robotic, and on iPhone it went silent with the Silent switch on or stalled while the highlight kept moving.
