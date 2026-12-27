@@ -352,6 +352,46 @@
    "msg": "At capacity at 9:14AM",
    "at": "2026-12-27T17:14:00.000Z",
    "seen": "2026-12-27T17:20:22.152Z"
+  },
+  {
+   "key": "twilight",
+   "status": "OPEN",
+   "cs": 1,
+   "msg": "",
+   "at": "2026-12-27T20:54:00.000Z",
+   "seen": "2026-12-27T21:04:06.734Z"
+  },
+  {
+   "key": "hrm",
+   "status": "CLOSED",
+   "cs": 3,
+   "msg": "At capacity at 12:47 PM",
+   "at": "2026-12-27T20:55:00.000Z",
+   "seen": "2026-12-27T21:04:06.734Z"
+  },
+  {
+   "key": "main",
+   "status": "CLOSED",
+   "cs": 3,
+   "msg": "At capacity at 8:09 AM",
+   "at": "2026-12-27T20:56:00.000Z",
+   "seen": "2026-12-27T21:04:06.734Z"
+  },
+  {
+   "key": "nordic",
+   "status": "CLOSED",
+   "cs": 3,
+   "msg": "At capacity at 12:50 PM",
+   "at": "2026-12-27T20:56:00.000Z",
+   "seen": "2026-12-27T21:04:06.734Z"
+  },
+  {
+   "key": "sunrise",
+   "status": "CLOSED",
+   "cs": 3,
+   "msg": "At capacity at 9:14 AM",
+   "at": "2026-12-27T20:56:00.000Z",
+   "seen": "2026-12-27T21:04:06.734Z"
   }
  ]
 }
