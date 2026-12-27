@@ -344,6 +344,14 @@
    "msg": "At Capacity at 8:09AM",
    "at": "2026-12-27T17:00:00.000Z",
    "seen": "2026-12-27T17:05:27.935Z"
+  },
+  {
+   "key": "sunrise",
+   "status": "CLOSED",
+   "cs": 3,
+   "msg": "At capacity at 9:14AM",
+   "at": "2026-12-27T17:14:00.000Z",
+   "seen": "2026-12-27T17:20:22.152Z"
   }
  ]
 }
