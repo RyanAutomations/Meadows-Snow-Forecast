@@ -504,6 +504,22 @@
    "msg": "At capacity at 9:27 AM",
    "at": "2026-12-28T17:27:00.000Z",
    "seen": "2026-12-28T17:33:35.328Z"
+  },
+  {
+   "key": "main",
+   "status": "OPEN",
+   "cs": 1,
+   "msg": "Reopened at 1:13 PM",
+   "at": "2026-12-28T21:13:00.000Z",
+   "seen": "2026-12-28T21:19:26.649Z"
+  },
+  {
+   "key": "sunrise",
+   "status": "OPEN",
+   "cs": 1,
+   "msg": "Reopened at 1:13 PM",
+   "at": "2026-12-28T21:13:00.000Z",
+   "seen": "2026-12-28T21:19:26.649Z"
   }
  ]
 }
