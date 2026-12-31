@@ -411,5 +411,12 @@
   "depthPeak": 69,
   "precip": 0.7,
   "hours": 24
+ },
+ "2026-12-30": {
+  "newSnow": 0,
+  "depthStart": 69,
+  "depthPeak": 69,
+  "precip": 0.2,
+  "hours": 24
  }
 }
