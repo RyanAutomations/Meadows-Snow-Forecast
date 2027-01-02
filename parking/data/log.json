@@ -912,6 +912,22 @@
    "msg": "At capacity at 8:25AM",
    "at": "2027-01-02T17:12:00.000Z",
    "seen": "2027-01-02T17:18:01.829Z"
+  },
+  {
+   "key": "main",
+   "status": "CLOSED",
+   "cs": 3,
+   "msg": "At capacity at 8:25AM",
+   "at": "2027-01-02T17:29:00.000Z",
+   "seen": "2027-01-02T17:35:10.683Z"
+  },
+  {
+   "key": "sunrise",
+   "status": "CLOSED",
+   "cs": 3,
+   "msg": "At capacity at 9:28AM.",
+   "at": "2027-01-02T17:29:00.000Z",
+   "seen": "2027-01-02T17:35:10.683Z"
   }
  ]
 }
